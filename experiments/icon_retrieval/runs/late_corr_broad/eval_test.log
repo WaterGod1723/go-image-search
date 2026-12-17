@@ -1,0 +1,114 @@
+ckpt=runs/late_corr_broad/best.pt token_dim=128 split=test gallery=439
+{
+  "global": {
+    "clean": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "num_queries": 878
+    },
+    "rot": {
+      "recall@1": 0.9851936101913452,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9920273423194885,
+      "num_queries": 878
+    },
+    "sim": {
+      "recall@1": 0.9851936101913452,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9919323921203613,
+      "num_queries": 878
+    },
+    "sim_extra": {
+      "recall@1": 0.9749430418014526,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9863705039024353,
+      "num_queries": 878
+    },
+    "sim_occl": {
+      "recall@1": 0.679954469203949,
+      "recall@5": 0.9043279886245728,
+      "recall@10": 0.9453303217887878,
+      "mrr": 0.7786449790000916,
+      "num_queries": 878
+    }
+  },
+  "late": {
+    "clean": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "num_queries": 878
+    },
+    "rot": {
+      "recall@1": 0.9943052530288696,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9971526265144348,
+      "num_queries": 878
+    },
+    "sim": {
+      "recall@1": 0.9897494316101074,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9946849346160889,
+      "num_queries": 878
+    },
+    "sim_extra": {
+      "recall@1": 0.9874715209007263,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9933561086654663,
+      "num_queries": 878
+    },
+    "sim_occl": {
+      "recall@1": 0.7095671892166138,
+      "recall@5": 0.874715268611908,
+      "recall@10": 0.9236901998519897,
+      "mrr": 0.7827603816986084,
+      "num_queries": 878
+    }
+  },
+  "hybrid_top50": {
+    "clean": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "num_queries": 878
+    },
+    "rot": {
+      "recall@1": 0.9943052530288696,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9971526265144348,
+      "num_queries": 878
+    },
+    "sim": {
+      "recall@1": 0.9897494316101074,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9946849346160889,
+      "num_queries": 878
+    },
+    "sim_extra": {
+      "recall@1": 0.9874715209007263,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9933561086654663,
+      "num_queries": 878
+    },
+    "sim_occl": {
+      "recall@1": 0.7118450999259949,
+      "recall@5": 0.8815490007400513,
+      "recall@10": 0.9328018426895142,
+      "mrr": 0.7866658568382263,
+      "num_queries": 878
+    }
+  }
+}

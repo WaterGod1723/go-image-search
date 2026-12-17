@@ -1,0 +1,102 @@
+device=mps mode=global train=1537 val=220 params=1,281,697
+epoch   1/100 loss 6.5071 19.7s
+epoch   2/100 loss 5.3443 1.4s
+epoch   3/100 loss 5.0646 1.4s
+epoch   4/100 loss 4.8000 1.4s
+epoch   5/100 loss 4.5407 1.5s
+epoch   6/100 loss 4.1878 1.8s
+epoch   7/100 loss 4.0008 1.7s
+epoch   8/100 loss 3.6957 2.0s
+epoch   9/100 loss 3.3525 1.8s
+epoch  10/100 loss 3.1279 1.6s | val global R@1 0.370 hybrid R@1 0.370 *saved*
+epoch  11/100 loss 2.9410 1.5s
+epoch  12/100 loss 2.7779 1.5s
+epoch  13/100 loss 2.4598 2.2s
+epoch  14/100 loss 2.3017 4.8s
+epoch  15/100 loss 2.2495 4.7s
+epoch  16/100 loss 2.1074 2.3s
+epoch  17/100 loss 1.9660 1.7s
+epoch  18/100 loss 1.7819 1.8s
+epoch  19/100 loss 1.7056 1.6s
+epoch  20/100 loss 1.5873 1.5s | val global R@1 0.798 hybrid R@1 0.798 *saved*
+epoch  21/100 loss 1.4605 2.0s
+epoch  22/100 loss 1.4386 1.4s
+epoch  23/100 loss 1.3658 1.4s
+epoch  24/100 loss 1.3080 1.4s
+epoch  25/100 loss 1.2395 1.4s
+epoch  26/100 loss 1.1408 2.1s
+epoch  27/100 loss 1.1337 4.6s
+epoch  28/100 loss 1.1003 1.8s
+epoch  29/100 loss 1.0307 1.5s
+epoch  30/100 loss 0.9921 1.5s | val global R@1 0.964 hybrid R@1 0.964 *saved*
+epoch  31/100 loss 1.0386 1.6s
+epoch  32/100 loss 0.9809 4.6s
+epoch  33/100 loss 0.9565 2.6s
+epoch  34/100 loss 0.9735 1.7s
+epoch  35/100 loss 0.8575 1.7s
+epoch  36/100 loss 0.7969 1.7s
+epoch  37/100 loss 0.8266 2.1s
+epoch  38/100 loss 0.8287 1.7s
+epoch  39/100 loss 0.7982 1.6s
+epoch  40/100 loss 0.7612 1.6s | val global R@1 0.943 hybrid R@1 0.943
+epoch  41/100 loss 0.7705 1.9s
+epoch  42/100 loss 0.7419 1.5s
+epoch  43/100 loss 0.7570 2.0s
+epoch  44/100 loss 0.7414 1.9s
+epoch  45/100 loss 0.6941 2.0s
+epoch  46/100 loss 0.6449 1.6s
+epoch  47/100 loss 0.6648 1.7s
+epoch  48/100 loss 0.6659 1.8s
+epoch  49/100 loss 0.6565 1.8s
+epoch  50/100 loss 0.6578 1.6s | val global R@1 0.961 hybrid R@1 0.961
+epoch  51/100 loss 0.6155 2.1s
+epoch  52/100 loss 0.6508 1.7s
+epoch  53/100 loss 0.6318 1.6s
+epoch  54/100 loss 0.5611 1.7s
+epoch  55/100 loss 0.6065 6.1s
+epoch  56/100 loss 0.5612 1.7s
+epoch  57/100 loss 0.6042 1.5s
+epoch  58/100 loss 0.5770 1.9s
+epoch  59/100 loss 0.5664 1.5s
+epoch  60/100 loss 0.5558 1.5s | val global R@1 0.982 hybrid R@1 0.982 *saved*
+epoch  61/100 loss 0.5702 1.5s
+epoch  62/100 loss 0.5240 1.5s
+epoch  63/100 loss 0.5289 1.6s
+epoch  64/100 loss 0.5192 1.6s
+epoch  65/100 loss 0.5267 1.5s
+epoch  66/100 loss 0.5431 1.7s
+epoch  67/100 loss 0.5276 1.7s
+epoch  68/100 loss 0.5022 2.5s
+epoch  69/100 loss 0.4933 2.1s
+epoch  70/100 loss 0.4992 1.8s | val global R@1 0.982 hybrid R@1 0.982
+epoch  71/100 loss 0.5020 1.8s
+epoch  72/100 loss 0.4808 1.5s
+epoch  73/100 loss 0.4813 1.8s
+epoch  74/100 loss 0.4879 1.5s
+epoch  75/100 loss 0.4601 1.8s
+epoch  76/100 loss 0.4376 1.9s
+epoch  77/100 loss 0.4749 1.9s
+epoch  78/100 loss 0.4650 1.8s
+epoch  79/100 loss 0.4791 1.6s
+epoch  80/100 loss 0.4621 1.7s | val global R@1 0.989 hybrid R@1 0.989 *saved*
+epoch  81/100 loss 0.4391 1.8s
+epoch  82/100 loss 0.4658 1.6s
+epoch  83/100 loss 0.4263 2.0s
+epoch  84/100 loss 0.4456 1.9s
+epoch  85/100 loss 0.4683 2.3s
+epoch  86/100 loss 0.4383 2.3s
+epoch  87/100 loss 0.4791 2.0s
+epoch  88/100 loss 0.4441 2.0s
+epoch  89/100 loss 0.4323 1.8s
+epoch  90/100 loss 0.4678 1.6s | val global R@1 0.989 hybrid R@1 0.989
+epoch  91/100 loss 0.4310 2.5s
+epoch  92/100 loss 0.4559 2.8s
+epoch  93/100 loss 0.4519 2.2s
+epoch  94/100 loss 0.4228 1.7s
+epoch  95/100 loss 0.4180 1.7s
+epoch  96/100 loss 0.4398 3.2s
+epoch  97/100 loss 0.4130 1.7s
+epoch  98/100 loss 0.4069 1.9s
+epoch  99/100 loss 0.4159 1.6s
+epoch 100/100 loss 0.4422 1.6s | val global R@1 0.986 hybrid R@1 0.986
+done in 215.7s best_avg=0.989
