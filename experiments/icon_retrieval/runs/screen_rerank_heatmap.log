@@ -1,0 +1,22 @@
+device=mps encoder=runs/screen_attn_finetune_pos_8v/encoder_best.pt head=runs/screen_attn_finetune_pos_8v/head_best.pt
+[cache] train: queries=35776
+[cache] saved /Users/admin/code/go/net-test/runs/screen_rerank_heatmap/cache/train.pt in 26.8s
+[cache] loaded train: (35776, 128, 8, 8) cand=(4472, 128, 8, 8)
+[cache] val: queries=1174
+[cache] saved /Users/admin/code/go/net-test/runs/screen_rerank_heatmap/cache/val.pt in 1.8s
+[cache] loaded val: (1174, 128, 8, 8) cand=(587, 128, 8, 8)
+[cache] test: queries=1612
+[cache] saved /Users/admin/code/go/net-test/runs/screen_rerank_heatmap/cache/test.pt in 1.6s
+[cache] loaded test: (1612, 128, 8, 8) cand=(806, 128, 8, 8)
+ep  1/8 loss=1.2899 val global=0.841/0.960 rerank=0.867/0.963 alpha=1.208 time=103.7s *
+ep  2/8 loss=1.1897 val global=0.841/0.960 rerank=0.877/0.964 alpha=1.374 time=100.3s *
+ep  3/8 loss=1.1472 val global=0.841/0.960 rerank=0.879/0.965 alpha=1.499 time=101.3s *
+ep  4/8 loss=1.1185 val global=0.841/0.960 rerank=0.881/0.967 alpha=1.582 time=114.7s *
+ep  5/8 loss=1.0987 val global=0.841/0.960 rerank=0.883/0.966 alpha=1.634 time=86.7s *
+ep  6/8 loss=1.0766 val global=0.841/0.960 rerank=0.887/0.967 alpha=1.660 time=98.8s *
+ep  7/8 loss=1.0671 val global=0.841/0.960 rerank=0.884/0.966 alpha=1.671 time=94.4s
+ep  8/8 loss=1.0645 val global=0.841/0.960 rerank=0.884/0.968 alpha=1.675 time=89.3s
+best epoch=6
+val  {'global': {'n': 1174, 'top1': 0.8407155275344849, 'top5': 0.9599659442901611, 'top10': 0.9795570969581604, 'mrr': 0.8956417441368103, 'candidate_recall': 0.9795570969581604}, 'rerank': {'n': 1174, 'top1': 0.8867120742797852, 'top5': 0.9667802453041077, 'top10': 0.9795570969581604, 'mrr': 0.9239913821220398, 'candidate_recall': 0.9795570969581604}, 'recovery': {'eligible': 163, 'recovered': 68, 'recovery_rate': 0.4171779155731201, 'by_global_rank': {'2-5': {'n': 140, 'recovered': 64, 'recovery_rate': 0.4571428596973419}, '6-10': {'n': 23, 'recovered': 4, 'recovery_rate': 0.17391304671764374}}}}
+test {'global': {'n': 1612, 'top1': 0.7754342555999756, 'top5': 0.9342432022094727, 'top10': 0.960918128490448, 'mrr': 0.8442881107330322, 'candidate_recall': 0.960918128490448}, 'rerank': {'n': 1612, 'top1': 0.8504962921142578, 'top5': 0.9454094171524048, 'top10': 0.960918128490448, 'mrr': 0.891000509262085, 'candidate_recall': 0.960918128490448}, 'recovery': {'eligible': 299, 'recovered': 141, 'recovery_rate': 0.4715718924999237, 'by_global_rank': {'2-5': {'n': 256, 'recovered': 134, 'recovery_rate': 0.5234375}, '6-10': {'n': 43, 'recovered': 7, 'recovery_rate': 0.1627907007932663}}}}
+saved /Users/admin/code/go/net-test/runs/screen_rerank_heatmap/eval.json

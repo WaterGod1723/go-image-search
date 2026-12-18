@@ -88,7 +88,7 @@ def main():
         qz, qt = query_representation(enc, head, im, device, args.q_tokens)
         sims = qz @ gz.T
         top = sims.topk(args.topk, dim=1).indices
-        score = model(qt, gt[top], qz, gz[top])
+        score = model(qt.to(device), gt[top].to(device), qz.to(device), gz[top].to(device))
         order = score.argsort(dim=1, descending=True).cpu()
         reranked = top.gather(1, order)
         attn_order = sims.topk(5, dim=1).indices[0].tolist()

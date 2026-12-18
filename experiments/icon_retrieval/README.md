@@ -463,3 +463,246 @@ MPLCONFIGDIR=/tmp/mplconfig python3 visualize_screen_attn.py \
 ```
 
 主要文件：`screen_attn.py`、`train_screen_attn.py`、`eval_screen_attn_user.py`、`visualize_screen_attn.py`；结果在 `runs/screen_attn_pos/eval.json`、`runs/screen_attn_center/eval.json`、`runs/screen_attn_pos/user15.json`、`runs/screen_attn_pos/heatmaps.png`。
+
+
+## 候选重排与编码器联合微调试验
+
+上一节定位到：注意力已经基本落在图标上，但 top1 与 top5 之间还有约 19 个点的差距。本轮按优先级测试两件事：(1) 在 top-K 候选上做 token 级重排；(2) 解冻编码器最后阶段，与注意力头联合训练。
+
+### 候选重排
+
+第一阶段用已训练好的注意力头取 global top-10 候选，第二阶段尝试候选条件匹配。
+
+- `screen_rerank.py`：query 的 16 个高注意力 patch token 与候选 clean-icon 的 16 个 token 做 cross-attention，并加 global similarity 残差。
+- `train_screen_rerank.py`：在 train 上用同图标正样本做 K 选 1 的交叉熵训练；val 选 checkpoint，test 最后评估。
+- `eval_local_rerank.py`：不训练，直接用 token MaxSim 做诊断（`global + λ * MaxSim`）。
+
+冻结编码器下的结果（test，top-10 候选）：
+
+| 方法 | 候选召回@10 | test R@1 | test R@5 | 说明 |
+|---|---:|---:|---:|---|
+| attention 全局 top10 | 0.940 | 0.713 | 0.901 | 第一阶段 |
+| cross-attention 重排 | 0.940 | 0.711 | 0.901 | 未提升；训练过程中 val 反而变差 |
+| token MaxSim，λ=0.5 | 0.940 | 0.713 | 0.904 | 基本不动 |
+| token MaxSim，λ=1.0 | 0.940 | 0.704 | 0.900 | 下降 |
+
+- cross-attention 重排的 val 在 epoch 1 为 `0.784/0.935`，低于全局 `0.791/0.933` 的 top1；随后继续降到 `0.36/0.83`。训练 loss 只从 `2.20` 缓慢降到 `2.01`，没有学到稳定的候选排序。
+- 这说明当前 query patch token 与 clean-icon token 之间没有足够的局部区分信号；瓶颈不是“缺一个重排头”，而是 token 表示本身不够判别，或者需要更好的候选条件训练方式。
+- 在真实 15 张截图上，这个未在合成 test 上生效的重排器恰好从 10/15 变成 11/15，但样本只有 15 张，且合成集没有收益，不能作为有效证据。
+
+### 编码器联合微调
+
+冻结编码器后 top1 上不去，因此测试解冻共享编码器并与 attention head 联合训练。训练 query→gallery 对称 InfoNCE，外加 mask 辅助；val 选 checkpoint。
+
+一个重要发现：**BatchNorm 统计不能跟着混尺度数据更新**。直接 `encoder.train()` 时，query 是 128px、gallery 是 64px，BN running stats 被混合分布带偏，第一次实验 test top1 从 `0.713` 掉到 `0.590`；把 encoder 固定在 eval 模式（只更新权重、不更新 BN running stats）后恢复正常。
+
+| 设置 | val R@1/R@5 | test R@1/R@5 | test MRR |
+|---|---:|---:|---:|
+| 冻结编码器 + attention（基线） | 0.791 / 0.933 | 0.713 / 0.901 | 0.789 |
+| 解冻 stage3/4/projector，BN 更新 | 0.675 / 0.905 | 0.590 / 0.836 | 0.690 |
+| 解冻 stage3/4/projector，BN 固定 | 0.799 / 0.940 | 0.730 / 0.903 | 0.800 |
+| 解冻全部，BN 固定，4 epoch | 0.805 / 0.945 | 0.740 / 0.911 | 0.809 |
+| 解冻全部，BN 固定，8 epoch | **0.818 / 0.952** | **0.744 / 0.914** | **0.814** |
+
+- 合成 test 上，固定 BN 后解冻全部最终提升约 `+3.1` 个点（`0.713 → 0.744`），top5 也从 `0.901` 到 `0.914`；val 在 8 epoch 时仍在小幅上升。
+- 但在真实 15 张截图上，微调后的 encoder + head 只有 `9/15`（top5 `14/15`，MRR `0.736`），比冻结 attention 的 `10/15`（MRR `0.789`）还差；同一 encoder 下九宫格仍是 `10/15`。说明合成集收益没有迁移到真实截图，反而出现了对合成域的过拟合。
+- 在微调特征上再跑 token MaxSim：test 最好 `0.749`（λ=0.25），比 `0.744` 只多 `0.4` 个点，val 反而下降；仍不足以说明重排有效。
+
+### 结论
+
+- 候选重排没有成为突破口：top-10 候选召回已有 `0.940`，但当前 patch token 不足以把正确候选从第 2/3 名抬到第 1 名。
+- 编码器微调能在合成 test 上提高 top1，但真实 15 张截图下降，说明当前真正的瓶颈是**真实域泛化**，不是模型容量或注意力定位。
+- 继续在合成数据上加大 encoder 容量/微调步数，边际收益有限且会加重域过拟合；下一步应优先引入真实截图标注/真实域增强，或者做跨域自训练，而不是继续加复杂重排器。
+
+### 复现
+
+```bash
+# 候选重排
+python3 train_screen_rerank.py --data-dir data_rl_pos \
+  --encoder-ckpt runs/rl_active/encoder/best.pt \
+  --attn-ckpt runs/screen_attn_pos/attn_m0.1_best.pt \
+  --out-dir runs/screen_rerank_pos --topk 10 --q-tokens 16 --epochs 12
+
+python3 eval_local_rerank.py --encoder-ckpt runs/rl_active/encoder/best.pt \
+  --attn-ckpt runs/screen_attn_pos/attn_m0.1_best.pt \
+  --out runs/screen_rerank_pos/maxsim.json
+
+# 联合微调（固定 BN）
+python3 train_screen_attn_finetune.py --data-dir data_rl_pos \
+  --encoder-ckpt runs/rl_active/encoder/best.pt \
+  --attn-ckpt runs/screen_attn_pos/attn_m0.1_best.pt \
+  --out-dir runs/screen_attn_finetune_pos_all_bn8 \
+  --unfreeze all --epochs 8 --batch 128 --lr 1e-4 --enc-lr 2e-5 \
+  --mask-weight 0.1 --freeze-bn
+
+# 真实 15 张
+python3 eval_screen_attn_user.py \
+  --encoder-ckpt runs/screen_attn_finetune_pos_all_bn8/encoder_best.pt \
+  --ckpts finetune=runs/screen_attn_finetune_pos_all_bn8/head_best.pt \
+  --out runs/screen_attn_finetune_pos_all_bn8/user15.json
+```
+
+主要文件：`screen_rerank.py`、`train_screen_rerank.py`、`eval_local_rerank.py`、`eval_screen_rerank_user.py`、`train_screen_attn_finetune.py`；结果在 `runs/screen_rerank_pos/`、`runs/screen_attn_finetune_pos_all_bn8/eval.json`、`runs/screen_attn_finetune_pos_all_bn8/user15.json`。
+
+
+## 合成 test：top-10 内排序错误分析
+
+使用当前合成 test 上最好的微调模型（attention + encoder，`runs/screen_attn_finetune_pos_all_bn8`）分析 1,612 条查询，重点看真值已经在 top-10 内但 top1 错误的情况。
+
+### 错误分布
+
+| 真值排名 | 查询数 |
+|---|---:|
+| 1 | 1,200 |
+| 2 | 156 |
+| 3 | 61 |
+| 4 | 33 |
+| 5 | 24 |
+| 6–10 | 52 |
+| >10 | 86 |
+
+- top1 `0.744`，top5 `0.914`，top10 `0.947`。
+- top1 错误中有 326 条真正在 top-10 内：其中 274 条（84%）只是 rank 2–5，156 条是 rank 2。问题主要不是“没召回”，而是“召回后没排第一”。
+- 86 条（5.3%）完全掉出 top-10，是另一类召回问题。
+
+### 错误明显集中在 mono 线条图标
+
+| 查询域 | 数量 | top1 | top5 | top10 |
+|---|---:|---:|---:|---:|
+| mono（Lucide 线条） | 878 | 0.632 | 0.858 | 0.909 |
+| color（Twemoji 彩色） | 734 | 0.879 | 0.982 | 0.992 |
+
+- top-10 内 326 条错误里，243 条来自 mono，83 条来自 color。
+- 错误几乎都留在同域：mono 错误中 239/243 的 top1 是 mono 图标；color 错误中 72/83 的 top1 是 color 图标。跨域混淆很少。
+- color 里的典型错误是同肤色/手势/性别组合的 emoji 变体（例如不同 skin-tone 的同一人物）；mono 里是 battery vs battery-low、bell-plus vs bell-minus、badge-* 等家族。
+
+### 图像本身是否区分度不大：是，但只解释一部分
+
+把每个候选图标按“它在 clean-icon 编码空间中离最近的其他图标有多近”分组：
+
+| 真值图标的最近邻相似度 | 查询数 | top1 |
+|---|---:|---:|
+| < 0.8 | 874 | 0.820 |
+| 0.8–0.9 | 480 | 0.708 |
+| > 0.9 | 258 | 0.554 |
+
+- mono 的 clean-icon 最近邻平均相似度是 `0.817`，color 是 `0.717`；mono 图标本身更“挤”。
+- 在 top-10 内的 326 条错误中：
+  - `29.4%` 的 top1 错图就是真值图标的最近邻；
+  - `62.3%` 在最近 5 个近邻里；
+  - `74.5%` 在最近 10 个近邻里。
+- 说明相当一部分错误确实是“候选图标长得太像”，尤其是 mono 线条图标和 emoji 的肤色变体。
+
+但并非全部：
+
+- 只有约 3 成是“最近邻”错误，约 25% 的 top1 错图甚至不在真值图标的 top-10 clean 近邻里；
+- 余下错误里能看到明显不相像的组合，例如 `banana` 被判成 `chevrons-up`、`arrow-down-up` 被判成彩色手势、`aperture` 被判成 `badge-plus`；
+- 注意热力图在 rank 2–10 错误上的平均图标内质量 `0.922`，与 top1 正确时 `0.925` 基本一样，说明问题不在“没看对地方”；
+- 因此剩余还有一部分来自：小尺寸/低分辨率细节丢失、mono 域渲染差异、细线/遮挡/对比度变化，以及编码器对 mono 域的判别力不足。
+
+![top10 错误案例](runs/top10_analysis/errors.png)
+
+### 结论
+
+- **“图片本身区分度不大”是主要原因之一，尤其解释 mono 和 emoji 近重复候选的错误。**
+- 但它不是全部：约 1/4 的错误连 top-10 clean 近邻都不是，且 attention 已经看对图标，说明 mono 域的表示/渲染适配仍有明显空间。
+- 后续更值得做的是 mono 域的难例增强、近重复图标对比学习，以及提高 mono 线条图标的局部细节保留；单纯继续加 cross-attention 重排解决不了这类 top1 近邻混淆。
+
+
+## 增加训练变体的数据量试验
+
+保持 val/test 完全不变，只把 train 的随机位置变体从 2 个增加到 8 个，训练 query 数从 8,944 增加到 35,776（4×），并保持 batch=128、epoch 数和 step 数不变，观察 query 多样性的收益。
+
+### 结果
+
+| 训练变体 | train 查询数 | attention head test R@1/R@5 | encoder+head 微调 test R@1/R@5 |
+|---|---:|---:|---:|
+| 2 变体 | 8,944 | 0.713 / 0.901 | 0.744 / 0.914 |
+| 8 变体 | 35,776 | **0.743 / 0.916** | **0.775 / 0.934** |
+
+- attention head 只训练 60 epoch、每 epoch 仍只采样 4,472 个查询，test top1 提升约 `+3.0` 个点。
+- encoder + head 联合微调仍为 8 epoch、BN 固定，test top1 从 `0.744` 提升到 `0.775`，top5 从 `0.914` 到 `0.934`；val 也从 `0.818/0.952` 到 `0.841/0.960`。
+- 8 变体微调模型的 test top10 召回为 `0.961`；按域看，mono top1 `0.662`（2 变体为 `0.632`），color `0.911`（2 变体为 `0.879`），两边都有提升。
+
+### 结论
+
+- **增加训练变体有效，且收益不是只来自更大的 gallery 或更长训练**：val/test 没变，模型结构、batch、epoch 和每 epoch step 数也没变，只是 query 的随机位置/大小/背景变体更多。
+- 目前把 train 变体从 2 增到 8 已有稳定提升；继续加到 16 变体预计可能还有收益，但需要同时关注内存和生成时间。当前 8 变体训练集 35,776 张 128px 截图，约 2.34GB。
+
+### 复现
+
+```bash
+# 生成 8 变体 train；val/test 直接复制自 2 变体数据集
+python3 - <<'PY'
+from pathlib import Path
+import shutil, torch
+from build_rl_data import build
+out = Path('data_rl_pos_8v'); out.mkdir(exist_ok=True)
+d = build('train', variants=8, seed=2027, icon_scale=0.55, random_pos=True)
+torch.save(d, out / 'train.pt')
+for split in ('val', 'test'):
+    shutil.copy2(Path('data_rl_pos') / f'{split}.pt', out / f'{split}.pt')
+PY
+
+# attention head
+python3 train_screen_attn.py --data-dir data_rl_pos_8v \
+  --encoder-ckpt runs/rl_active/encoder/best.pt \
+  --out-dir runs/screen_attn_pos_8v --epochs 60 --eval-every 5 \
+  --configs attn:0.0,attn:0.1
+
+# encoder + head 微调
+python3 train_screen_attn_finetune.py --data-dir data_rl_pos_8v \
+  --encoder-ckpt runs/rl_active/encoder/best.pt \
+  --attn-ckpt runs/screen_attn_pos_8v/attn_m0.1_best.pt \
+  --out-dir runs/screen_attn_finetune_pos_8v \
+  --unfreeze all --epochs 8 --batch 128 --lr 1e-4 --enc-lr 2e-5 \
+  --mask-weight 0.1 --freeze-bn
+```
+
+结果：`runs/screen_attn_pos_8v/eval.json`、`runs/screen_attn_finetune_pos_8v/eval.json`。
+
+
+## 热力图对齐的稠密二阶段重排试验
+
+延续上一节的发现：8 变体微调模型的 test top-10 召回已有 `0.961`，top-1 只有 `0.775`，正确候选主要落在 rank 2–5。此前 `screen_rerank.py` 的 cross-attention 重排没有提升；本轮改成真正基于热力图的 ROI 对齐 + 稠密特征图配对评分，不使用单个全局向量做第二阶段相似度。
+
+### 实现
+
+- 第一阶段：`runs/screen_attn_finetune_pos_8v` 的 encoder + attention head，冻结，取 global top-10。
+- query 侧：用 16×16 注意力热力图覆盖 90% 概率质量的格子估计 bbox，向外保留 0.25 个特征格的 margin，再用 `roi_align` 将 stage-3 特征图对齐到 8×8；同时把热力图本身对齐成 8×8 条件图。
+- gallery 侧：对 clean icon 提取前景 bbox，把 stage-3 特征图对齐到同一 8×8 canonical grid。
+- 第二阶段 `DenseHeatmapPairScorer`（111,522 参数）直接比较两张 dense feature map：输入为 `[query, candidate, |query-candidate|, per-cell cosine, query heatmap]`，经过 3×3 卷积 + GroupNorm + SiLU + 3×3 卷积输出每个 query-candidate 的标量分数。
+- 为稳定训练，最终分数加入第一阶段 global cosine 残差：`score = pair_score + α · 10 · global_cos`；`α` 可学习、初始化为 1，pair 分支最后一层零初始化，因此训练起点等于第一阶段排序。
+- 训练：全部 35,776 条 8 变体 train query 每 epoch 都过一遍；候选为第一阶段 top-10（缺失时强制加入正样本），listwise CE，label smoothing 0.05；随机 query 特征图空间 shift ±1 格；batch 64、8 epoch、lr 5e-4、hidden 32、dropout 0.1。val 选 checkpoint，test 最后评估。
+
+### 结果
+
+| 方法 | val R@1/R@5/R@10 | test R@1/R@5/R@10 | test MRR |
+|---|---:|---:|---:|
+| 第一阶段 global top-10 | 0.841 / 0.960 / 0.980 | 0.775 / 0.934 / 0.961 | 0.844 |
+| 热力图对齐 + dense pair rerank | **0.887 / 0.967 / 0.980** | **0.850 / 0.945 / 0.961** | **0.891** |
+
+- test R@1 从 `0.775` 提升到 `0.850`（+7.5 个点），top-5 从 `0.934` 到 `0.945`，MRR 从 `0.844` 到 `0.891`；top-10 仍为 `0.961`，与候选召回上限一致。
+- 第一阶段 top-1 错误但正确候选仍在 top-10 的 299 条 test 查询中，有 141 条被重排到 top-1（恢复率 `47.2%`）。按原 global rank 看：rank 2–5 恢复 `134/256 = 52.3%`，rank 6–10 恢复 `7/43 = 16.3%`。
+- 只使用 pair_score（令 `α=0`）时 test top-1 为 `0.783`、top-5 为 `0.926`、MRR 0.845；说明非向量化的稠密配对信号本身已略高于 global top-1，但 top-5 较弱，和 global residual 组合后收益最大。训练后 `α` 约为 `1.660`。
+- 这一结果与之前失败的 cross-attention 重排形成对照：之前只取 16 个注意力 token，并混合了 query stage3 16×16 与 gallery stage4 4×4；本轮显式按热力图做空间 ROI 对齐，并对齐到同一 8×8 canonical 特征网格。
+
+### 结论
+
+- **二阶段 Reranking 可行，且在本合成 test 上收益明显（+7.5 个点 top-1）**；关键不是简单再加一个 cross-attention，而是先用热力图把 query 和 clean icon 对齐到同一空间尺度，再做稠密配对评分。
+- 收益主要来自原 rank 2–5 的难例恢复；rank 6–10 和 top10 之外的候选仍有明显限制，下一步应优先验证真实截图上的迁移以及更精细的 ROI 定位。
+- 第一阶段候选召回 `0.961` 是当前上限，仍有约 3.9% 的查询正确图标根本不在 top-10。
+
+### 复现
+
+```bash
+python3 train_screen_rerank_heatmap.py \
+  --encoder-ckpt runs/screen_attn_finetune_pos_8v/encoder_best.pt \
+  --attn-ckpt runs/screen_attn_finetune_pos_8v/head_best.pt \
+  --out-dir runs/screen_rerank_heatmap \
+  --cache-dir runs/screen_rerank_heatmap/cache \
+  --epochs 8 --batch 64 --lr 5e-4 --hidden 32 --dropout 0.1 --shift 1 \
+  --label-smoothing 0.05
+```
+
+主要文件：`screen_rerank_heatmap.py`、`train_screen_rerank_heatmap.py`；结果在 `runs/screen_rerank_heatmap/eval.json`、`runs/screen_rerank_heatmap/best.pt`。

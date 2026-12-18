@@ -1,0 +1,74 @@
+{
+  "args": {
+    "data_dir": "data_rl_pos_8v",
+    "encoder_ckpt": "runs/rl_active/encoder/best.pt",
+    "out_dir": "runs/screen_attn_pos_8v",
+    "configs": "attn:0.0,attn:0.1",
+    "epochs": 60,
+    "eval_every": 5,
+    "batch": 128,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "temp": 0.1,
+    "mask_threshold": 0.05,
+    "limit_train": 0,
+    "limit_val": 0,
+    "seed": 42
+  },
+  "configs": {
+    "attn_m0.0": {
+      "pool": "attn",
+      "mask_weight": 0.0,
+      "best_epoch": 45,
+      "val": {
+        "top1": 0.818569004535675,
+        "top5": 0.9488926529884338,
+        "mrr": 0.8728278875350952,
+        "att_in_mask": 0.8427385091781616,
+        "mask_coverage": 0.09312446415424347,
+        "att_lift": 9.049592971801758,
+        "entropy": 0.5849573016166687,
+        "att_loss": 3.3890228271484375,
+        "n": 1174
+      },
+      "test": {
+        "top1": 0.725806474685669,
+        "top5": 0.9063275456428528,
+        "mrr": 0.8009822368621826,
+        "att_in_mask": 0.8279181718826294,
+        "mask_coverage": 0.09109171479940414,
+        "att_lift": 9.088841438293457,
+        "entropy": 0.5861092209815979,
+        "att_loss": 3.3949878215789795,
+        "n": 1612
+      }
+    },
+    "attn_m0.1": {
+      "pool": "attn",
+      "mask_weight": 0.1,
+      "best_epoch": 60,
+      "val": {
+        "top1": 0.8160136342048645,
+        "top5": 0.9514480233192444,
+        "mrr": 0.872771143913269,
+        "att_in_mask": 0.9201378226280212,
+        "mask_coverage": 0.09312446415424347,
+        "att_lift": 9.880731582641602,
+        "entropy": 0.5602356791496277,
+        "att_loss": 3.1440916061401367,
+        "n": 1174
+      },
+      "test": {
+        "top1": 0.7425558567047119,
+        "top5": 0.9162530899047852,
+        "mrr": 0.8140095472335815,
+        "att_in_mask": 0.9091618061065674,
+        "mask_coverage": 0.09109171479940414,
+        "att_lift": 9.980730056762695,
+        "entropy": 0.5596490502357483,
+        "att_loss": 3.1486668586730957,
+        "n": 1612
+      }
+    }
+  }
+}
