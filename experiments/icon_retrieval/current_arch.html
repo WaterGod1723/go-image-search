@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  .arch-wrap {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 0;
+  }
+  .arch-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .arch-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-sizing: border-box;
+  }
+  .arch-box.center { text-align: center; }
+  .arch-box.encoder { border-color: var(--primary); }
+  .arch-box.head { border-color: var(--chart-2); }
+  .arch-box.pool { border-color: var(--chart-4); }
+  .arch-box.matrix { border-color: var(--primary); }
+  .arch-box.optional {
+    border-style: dashed;
+    color: var(--muted-foreground);
+  }
+  .arch-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .arch-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .arch-dim {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .arch-small {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted-foreground);
+  }
+  .arch-strong { font-size: 13px; line-height: 1.45; }
+  .arch-arrow {
+    text-align: center;
+    color: var(--muted-foreground);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 0;
+  }
+  .arch-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .arch-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--secondary-foreground);
+  }
+  .arch-feedback {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .arch-border-dashed {
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+  }
+</style>
+
+<div class="arch-wrap">
+  <div class="arch-row">
+    <div class="arch-box center">
+      <div class="arch-title" style="justify-content:center">
+        <strong>Query screenshot</strong>
+        <span class="arch-tag">no crop</span>
+      </div>
+      <div class="arch-dim">128 × 128 × 3</div>
+    </div>
+    <div class="arch-box center">
+      <div class="arch-title" style="justify-content:center">
+        <strong>Clean gallery icon</strong>
+        <span class="arch-tag">gallery</span>
+      </div>
+      <div class="arch-dim">64 × 64 × 3</div>
+    </div>
+  </div>
+
+  <div class="arch-arrow">↓</div>
+
+  <div class="arch-box encoder">
+    <div class="arch-title">
+      <strong>Shared encoder · SmallIconCNN</strong>
+      <span class="arch-tag">latest: fine-tuned all stages, BN fixed</span>
+    </div>
+    <div class="arch-flow">
+      <span class="arch-pill">stem 32</span><span>→</span>
+      <span class="arch-pill">stage1 32</span><span>→</span>
+      <span class="arch-pill">stage2 64</span><span>→</span>
+      <span class="arch-pill">stage3 128</span><span>→</span>
+      <span class="arch-pill">stage4 256</span>
+    </div>
+    <div class="arch-small" style="margin-top:6px">
+      Query branch reads stage3 (16×16×128). Clean-icon branch reads stage4 (8×8×256).
+      Fine-tuning keeps BatchNorm running stats frozen to avoid mixing 128px query and 64px gallery statistics.
+    </div>
+  </div>
+
+  <div class="arch-row">
+    <div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box head">
+        <div class="arch-title">
+          <strong>Attention pooling</strong>
+          <span class="arch-tag">query only</span>
+        </div>
+        <div class="arch-strong">
+          3×3 Conv 128→128 → SiLU → 1×1 Conv→1<br>
+          softmax over 16×16 → Σ w(i,j) · f(i,j)
+        </div>
+        <div class="arch-small" style="margin-top:6px">
+          LayerNorm + MLP → 128-d L2-normalized query embedding
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box pool">
+        <div class="arch-title">
+          <strong>Clean-icon pooling</strong>
+          <span class="arch-tag">gallery only</span>
+        </div>
+        <div class="arch-strong">
+          GeM over 8×8 stage4 → projector 256→128
+        </div>
+        <div class="arch-small" style="margin-top:6px">
+          L2-normalized 128-d gallery embedding
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-arrow">↓</div>
+
+  <div class="arch-box matrix">
+    <div class="arch-title">
+      <strong>Full-gallery exact retrieval</strong>
+      <span class="arch-tag">all vectors · no ANN</span>
+    </div>
+    <div class="arch-strong">
+      cosine(q, g) = q · g over the <em>entire</em> gallery → exact top-k
+    </div>
+    <div class="arch-small" style="margin-top:6px">
+      train 4,472 / val 587 / test 806 / real15 gallery 69 · first-stage ranking is exact
+    </div>
+  </div>
+
+  <div class="arch-box optional">
+    <div class="arch-title">
+      <strong>Optional top-10 candidate rerank</strong>
+      <span class="arch-tag">experimental</span>
+    </div>
+    <div class="arch-strong">
+      top-10 → 16 high-attention query patch tokens × 16 clean-icon tokens → cross-attention + global residual
+    </div>
+    <div class="arch-small" style="margin-top:6px">
+      Tested but did not improve synthetic top1; currently not part of the main path.
+    </div>
+  </div>
+
+  <div class="arch-feedback">
+    <div class="arch-border-dashed">
+      <div class="arch-title"><strong>Training signal</strong></div>
+      <div class="arch-small">
+        symmetric InfoNCE(query, gallery)<br>
+        + 0.1 × mask cross-entropy (optional auxiliary)
+      </div>
+      <div class="arch-small" style="margin-top:4px">
+        Masks are only used in training; inference uses the screenshot alone.
+      </div>
+    </div>
+    <div class="arch-border-dashed">
+      <div class="arch-title"><strong>Current reference</strong></div>
+      <div class="arch-small">
+        Synthetic test: R@1 <strong>0.744</strong> / R@5 <strong>0.914</strong><br>
+        Frozen-attention baseline: 0.713 / 0.901
+      </div>
+      <div class="arch-small" style="margin-top:4px">
+        Real 15: frozen attention 10/15 · fine-tuned 9/15<br>
+        (n=15; real-domain gap remains the main issue)
+      </div>
+    </div>
+  </div>
+</div>
+
+</html>

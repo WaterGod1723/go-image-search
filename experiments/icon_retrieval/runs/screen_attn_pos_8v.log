@@ -1,0 +1,37 @@
+device=mps data=data_rl_pos_8v encoder=runs/rl_active/encoder/best.pt
+loading/extracting train features...
+  train feats=(35776, 128, 16, 16) masks=(35776, 256) labels=35776 variants=8 (16.0s)
+loading/extracting val/test features...
+  val=(1174, 128, 16, 16) test=(1612, 128, 16, 16)
+  galleries=(4472, 128)/(587, 128)/(806, 128)
+=== attn mask_weight=0.0 ===
+  ep   5/60 loss=0.9163 val top1=0.687 top5=0.896 att=0.845 cover=0.093 ent=0.593 time=1.7s *
+  ep  10/60 loss=0.6645 val top1=0.754 top5=0.928 att=0.850 cover=0.093 ent=0.583 time=1.3s *
+  ep  15/60 loss=0.5840 val top1=0.780 top5=0.933 att=0.840 cover=0.093 ent=0.590 time=0.9s *
+  ep  20/60 loss=0.5318 val top1=0.777 top5=0.949 att=0.852 cover=0.093 ent=0.581 time=0.8s
+  ep  25/60 loss=0.4999 val top1=0.781 top5=0.945 att=0.826 cover=0.093 ent=0.594 time=1.0s *
+  ep  30/60 loss=0.4494 val top1=0.796 top5=0.947 att=0.833 cover=0.093 ent=0.589 time=0.8s *
+  ep  35/60 loss=0.4409 val top1=0.815 top5=0.953 att=0.838 cover=0.093 ent=0.587 time=1.2s *
+  ep  40/60 loss=0.4191 val top1=0.805 top5=0.946 att=0.843 cover=0.093 ent=0.585 time=1.0s
+  ep  45/60 loss=0.4094 val top1=0.819 top5=0.949 att=0.843 cover=0.093 ent=0.585 time=1.9s *
+  ep  50/60 loss=0.4035 val top1=0.811 top5=0.950 att=0.844 cover=0.093 ent=0.584 time=1.4s
+  ep  55/60 loss=0.4015 val top1=0.814 top5=0.951 att=0.840 cover=0.093 ent=0.588 time=1.1s
+  ep  60/60 loss=0.3989 val top1=0.816 top5=0.952 att=0.838 cover=0.093 ent=0.588 time=1.0s
+  best epoch=45 val={'top1': 0.818569004535675, 'top5': 0.9488926529884338, 'mrr': 0.8728278875350952, 'att_in_mask': 0.8427385091781616, 'mask_coverage': 0.09312446415424347, 'att_lift': 9.049592971801758, 'entropy': 0.5849573016166687, 'att_loss': 3.3890228271484375, 'n': 1174}
+  test={'top1': 0.725806474685669, 'top5': 0.9063275456428528, 'mrr': 0.8009822368621826, 'att_in_mask': 0.8279181718826294, 'mask_coverage': 0.09109171479940414, 'att_lift': 9.088841438293457, 'entropy': 0.5861092209815979, 'att_loss': 3.3949878215789795, 'n': 1612}
+=== attn mask_weight=0.1 ===
+  ep   5/60 loss=1.1987 val top1=0.670 top5=0.887 att=0.899 cover=0.093 ent=0.572 time=1.1s *
+  ep  10/60 loss=0.9696 val top1=0.742 top5=0.920 att=0.918 cover=0.093 ent=0.556 time=1.6s *
+  ep  15/60 loss=0.8970 val top1=0.764 top5=0.935 att=0.910 cover=0.093 ent=0.562 time=1.0s *
+  ep  20/60 loss=0.8405 val top1=0.766 top5=0.945 att=0.915 cover=0.093 ent=0.559 time=1.0s *
+  ep  25/60 loss=0.8077 val top1=0.781 top5=0.942 att=0.912 cover=0.093 ent=0.561 time=3.8s *
+  ep  30/60 loss=0.7622 val top1=0.791 top5=0.948 att=0.914 cover=0.093 ent=0.562 time=1.1s *
+  ep  35/60 loss=0.7557 val top1=0.809 top5=0.951 att=0.916 cover=0.093 ent=0.562 time=1.3s *
+  ep  40/60 loss=0.7357 val top1=0.803 top5=0.946 att=0.919 cover=0.093 ent=0.560 time=1.1s
+  ep  45/60 loss=0.7234 val top1=0.811 top5=0.946 att=0.920 cover=0.093 ent=0.559 time=1.0s *
+  ep  50/60 loss=0.7202 val top1=0.807 top5=0.953 att=0.920 cover=0.093 ent=0.560 time=1.2s
+  ep  55/60 loss=0.7189 val top1=0.811 top5=0.951 att=0.920 cover=0.093 ent=0.560 time=1.1s *
+  ep  60/60 loss=0.7138 val top1=0.816 top5=0.951 att=0.920 cover=0.093 ent=0.560 time=1.7s *
+  best epoch=60 val={'top1': 0.8160136342048645, 'top5': 0.9514480233192444, 'mrr': 0.872771143913269, 'att_in_mask': 0.9201378226280212, 'mask_coverage': 0.09312446415424347, 'att_lift': 9.880731582641602, 'entropy': 0.5602356791496277, 'att_loss': 3.1440916061401367, 'n': 1174}
+  test={'top1': 0.7425558567047119, 'top5': 0.9162530899047852, 'mrr': 0.8140095472335815, 'att_in_mask': 0.9091618061065674, 'mask_coverage': 0.09109171479940414, 'att_lift': 9.980730056762695, 'entropy': 0.5596490502357483, 'att_loss': 3.1486668586730957, 'n': 1612}
+saved /Users/admin/code/go/net-test/runs/screen_attn_pos_8v/eval.json

@@ -1,0 +1,42 @@
+ckpt=runs/global_aug_broad/best.pt token_dim=None split=test gallery=439
+{
+  "global": {
+    "clean": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "num_queries": 878
+    },
+    "rot": {
+      "recall@1": 0.984054684638977,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9914578795433044,
+      "num_queries": 878
+    },
+    "sim": {
+      "recall@1": 0.9681093096733093,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9834851026535034,
+      "num_queries": 878
+    },
+    "sim_extra": {
+      "recall@1": 0.9555808901786804,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9765565395355225,
+      "num_queries": 878
+    },
+    "sim_occl": {
+      "recall@1": 0.6025056838989258,
+      "recall@5": 0.8621867895126343,
+      "recall@10": 0.9373576045036316,
+      "mrr": 0.7190839648246765,
+      "num_queries": 878
+    }
+  },
+  "late": {},
+  "hybrid_top50": {}
+}

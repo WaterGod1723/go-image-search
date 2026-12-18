@@ -1,0 +1,19 @@
+device=mps data=data_rl_pos attn=runs/screen_attn_pos/attn_m0.1_best.pt topk=10 q_tokens=16
+extracting query tokens + gallery tokens...
+queries train=(8944, 16, 128) val=(1174, 16, 128) test=(1612, 16, 128) galleries=(4472, 16, 128) (16.4s)
+ep  1/12 loss=2.1986 in_top=0.985 val global=0.791/0.933 rerank=0.784/0.935 cand=0.966 time=9.8s *
+ep  2/12 loss=2.1921 in_top=0.982 val global=0.791/0.933 rerank=0.571/0.900 cand=0.966 time=1.5s
+ep  3/12 loss=2.1765 in_top=0.984 val global=0.791/0.933 rerank=0.358/0.820 cand=0.966 time=1.5s
+ep  4/12 loss=2.1591 in_top=0.984 val global=0.791/0.933 rerank=0.329/0.794 cand=0.966 time=1.6s
+ep  5/12 loss=2.1348 in_top=0.982 val global=0.791/0.933 rerank=0.314/0.792 cand=0.966 time=1.6s
+ep  6/12 loss=2.1104 in_top=0.982 val global=0.791/0.933 rerank=0.342/0.804 cand=0.966 time=1.5s
+ep  7/12 loss=2.0779 in_top=0.984 val global=0.791/0.933 rerank=0.341/0.807 cand=0.966 time=1.5s
+ep  8/12 loss=2.0548 in_top=0.983 val global=0.791/0.933 rerank=0.352/0.817 cand=0.966 time=1.5s
+ep  9/12 loss=2.0357 in_top=0.982 val global=0.791/0.933 rerank=0.353/0.818 cand=0.966 time=1.5s
+ep 10/12 loss=2.0236 in_top=0.982 val global=0.791/0.933 rerank=0.360/0.820 cand=0.966 time=1.6s
+ep 11/12 loss=2.0123 in_top=0.981 val global=0.791/0.933 rerank=0.359/0.825 cand=0.966 time=1.7s
+ep 12/12 loss=2.0110 in_top=0.981 val global=0.791/0.933 rerank=0.360/0.825 cand=0.966 time=1.7s
+best epoch=1
+val  {'global': {'n': 1174, 'top1': 0.7913117408752441, 'top5': 0.9327086806297302, 'top10': 0.9659284353256226, 'mrr': 0.8550741672515869}, 'rerank': {'n': 1174, 'top1': 0.7844974398612976, 'top5': 0.9352640509605408, 'top10': 0.9659284353256226, 'mrr': 0.8509197235107422}, 'candidate_recall': 0.9659284353256226, 'n': 1174}
+test {'global': {'n': 1612, 'top1': 0.71277916431427, 'top5': 0.9007444381713867, 'top10': 0.9398263096809387, 'mrr': 0.7945665717124939}, 'rerank': {'n': 1612, 'top1': 0.710918128490448, 'top5': 0.9013647437095642, 'top10': 0.9398263096809387, 'mrr': 0.7936175465583801}, 'candidate_recall': 0.9398263096809387, 'n': 1612}
+saved /Users/admin/code/go/net-test/runs/screen_rerank_pos/eval.json

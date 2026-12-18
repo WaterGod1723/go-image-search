@@ -1,0 +1,14 @@
+device=mps unfreeze=all enc_trainable=1,314,593 mask_weight=0.1
+train icons=4472 shots=8944 val=1174 test=1612
+ep 1/8 loss=0.6231 ce=0.3123 val top1=0.790 top5=0.941 time=37.7s *
+ep 2/8 loss=0.6103 ce=0.2996 val top1=0.796 top5=0.945 time=10.5s *
+ep 3/8 loss=0.6010 ce=0.2902 val top1=0.800 top5=0.946 time=10.5s *
+ep 4/8 loss=0.5907 ce=0.2800 val top1=0.804 top5=0.947 time=9.9s *
+ep 5/8 loss=0.5874 ce=0.2772 val top1=0.809 top5=0.948 time=11.1s *
+ep 6/8 loss=0.5766 ce=0.2664 val top1=0.812 top5=0.949 time=9.7s *
+ep 7/8 loss=0.5763 ce=0.2658 val top1=0.818 top5=0.952 time=9.4s *
+ep 8/8 loss=0.5746 ce=0.2640 val top1=0.815 top5=0.952 time=9.3s
+best epoch=7
+val {'top1': 0.8177171945571899, 'top5': 0.9522998332977295, 'mrr': 0.8732253909111023, 'n': 1174}
+test {'top1': 0.7444168925285339, 'top5': 0.9143920540809631, 'mrr': 0.8135132193565369, 'n': 1612}
+saved /Users/admin/code/go/net-test/runs/screen_attn_finetune_pos_all_bn8/eval.json

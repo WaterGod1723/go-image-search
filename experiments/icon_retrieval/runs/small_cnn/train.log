@@ -1,0 +1,102 @@
+device=mps train=1537 val=220 params=1,281,697
+epoch   1/100 loss 5.4152 time 25.8s
+epoch   2/100 loss 3.5567 time 1.2s
+epoch   3/100 loss 2.9050 time 1.4s
+epoch   4/100 loss 2.3820 time 1.1s
+epoch   5/100 loss 2.0589 time 1.1s
+epoch   6/100 loss 1.7932 time 1.2s
+epoch   7/100 loss 1.5942 time 1.2s
+epoch   8/100 loss 1.3279 time 1.2s
+epoch   9/100 loss 1.1561 time 1.2s
+epoch  10/100 loss 1.0311 time 1.1s | val rot R@1 0.934 sim R@1 0.820 sim R@5 0.993 sim MRR 0.897 *saved*
+epoch  11/100 loss 0.9570 time 1.1s
+epoch  12/100 loss 0.9140 time 1.1s
+epoch  13/100 loss 0.8305 time 1.2s
+epoch  14/100 loss 0.7710 time 1.1s
+epoch  15/100 loss 0.7063 time 1.1s
+epoch  16/100 loss 0.6630 time 1.2s
+epoch  17/100 loss 0.5950 time 1.3s
+epoch  18/100 loss 0.5572 time 1.1s
+epoch  19/100 loss 0.5240 time 1.0s
+epoch  20/100 loss 0.5023 time 1.0s | val rot R@1 0.977 sim R@1 0.973 sim R@5 1.000 sim MRR 0.985 *saved*
+epoch  21/100 loss 0.4579 time 1.1s
+epoch  22/100 loss 0.4302 time 1.1s
+epoch  23/100 loss 0.4285 time 1.1s
+epoch  24/100 loss 0.4139 time 1.1s
+epoch  25/100 loss 0.4089 time 1.3s
+epoch  26/100 loss 0.3793 time 1.5s
+epoch  27/100 loss 0.3496 time 1.4s
+epoch  28/100 loss 0.3446 time 1.1s
+epoch  29/100 loss 0.3296 time 1.1s
+epoch  30/100 loss 0.3155 time 1.1s | val rot R@1 0.982 sim R@1 0.984 sim R@5 1.000 sim MRR 0.991 *saved*
+epoch  31/100 loss 0.3201 time 1.1s
+epoch  32/100 loss 0.3003 time 1.1s
+epoch  33/100 loss 0.2995 time 1.1s
+epoch  34/100 loss 0.2724 time 1.1s
+epoch  35/100 loss 0.2728 time 1.2s
+epoch  36/100 loss 0.2614 time 1.1s
+epoch  37/100 loss 0.2448 time 1.1s
+epoch  38/100 loss 0.2603 time 1.0s
+epoch  39/100 loss 0.2540 time 1.1s
+epoch  40/100 loss 0.2557 time 1.0s | val rot R@1 0.991 sim R@1 0.980 sim R@5 1.000 sim MRR 0.989
+epoch  41/100 loss 0.2223 time 1.1s
+epoch  42/100 loss 0.2127 time 1.0s
+epoch  43/100 loss 0.2222 time 1.1s
+epoch  44/100 loss 0.2186 time 1.0s
+epoch  45/100 loss 0.2112 time 1.0s
+epoch  46/100 loss 0.1966 time 1.0s
+epoch  47/100 loss 0.2123 time 1.0s
+epoch  48/100 loss 0.2015 time 1.0s
+epoch  49/100 loss 0.1944 time 1.0s
+epoch  50/100 loss 0.1820 time 1.0s | val rot R@1 0.998 sim R@1 0.993 sim R@5 1.000 sim MRR 0.996 *saved*
+epoch  51/100 loss 0.1753 time 1.0s
+epoch  52/100 loss 0.1853 time 1.1s
+epoch  53/100 loss 0.1834 time 1.0s
+epoch  54/100 loss 0.1742 time 1.0s
+epoch  55/100 loss 0.1602 time 1.0s
+epoch  56/100 loss 0.1653 time 1.1s
+epoch  57/100 loss 0.1643 time 1.1s
+epoch  58/100 loss 0.1595 time 1.1s
+epoch  59/100 loss 0.1714 time 1.0s
+epoch  60/100 loss 0.1617 time 1.0s | val rot R@1 0.995 sim R@1 0.991 sim R@5 1.000 sim MRR 0.995
+epoch  61/100 loss 0.1684 time 1.1s
+epoch  62/100 loss 0.1589 time 1.1s
+epoch  63/100 loss 0.1554 time 1.1s
+epoch  64/100 loss 0.1644 time 1.1s
+epoch  65/100 loss 0.1640 time 1.1s
+epoch  66/100 loss 0.1651 time 1.0s
+epoch  67/100 loss 0.1413 time 1.0s
+epoch  68/100 loss 0.1583 time 1.0s
+epoch  69/100 loss 0.1571 time 1.0s
+epoch  70/100 loss 0.1509 time 1.0s | val rot R@1 0.995 sim R@1 0.993 sim R@5 1.000 sim MRR 0.997
+epoch  71/100 loss 0.1442 time 1.0s
+epoch  72/100 loss 0.1492 time 1.0s
+epoch  73/100 loss 0.1527 time 1.0s
+epoch  74/100 loss 0.1483 time 1.0s
+epoch  75/100 loss 0.1331 time 1.0s
+epoch  76/100 loss 0.1413 time 1.0s
+epoch  77/100 loss 0.1275 time 1.0s
+epoch  78/100 loss 0.1349 time 1.0s
+epoch  79/100 loss 0.1324 time 1.0s
+epoch  80/100 loss 0.1427 time 1.0s | val rot R@1 0.998 sim R@1 0.995 sim R@5 1.000 sim MRR 0.998 *saved*
+epoch  81/100 loss 0.1313 time 1.1s
+epoch  82/100 loss 0.1390 time 1.0s
+epoch  83/100 loss 0.1307 time 1.1s
+epoch  84/100 loss 0.1334 time 1.0s
+epoch  85/100 loss 0.1387 time 1.1s
+epoch  86/100 loss 0.1394 time 1.1s
+epoch  87/100 loss 0.1316 time 1.0s
+epoch  88/100 loss 0.1352 time 1.1s
+epoch  89/100 loss 0.1431 time 1.1s
+epoch  90/100 loss 0.1385 time 1.1s | val rot R@1 0.998 sim R@1 0.998 sim R@5 1.000 sim MRR 0.999 *saved*
+epoch  91/100 loss 0.1405 time 1.1s
+epoch  92/100 loss 0.1253 time 1.1s
+epoch  93/100 loss 0.1248 time 1.1s
+epoch  94/100 loss 0.1214 time 1.4s
+epoch  95/100 loss 0.1263 time 1.1s
+epoch  96/100 loss 0.1232 time 1.1s
+epoch  97/100 loss 0.1313 time 1.1s
+epoch  98/100 loss 0.1313 time 1.1s
+epoch  99/100 loss 0.1189 time 1.1s
+epoch 100/100 loss 0.1301 time 1.1s | val rot R@1 0.998 sim R@1 0.993 sim R@5 1.000 sim MRR 0.997
+done in 139.2s best_val_sim_recall@1=0.998

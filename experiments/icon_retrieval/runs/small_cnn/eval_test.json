@@ -1,0 +1,77 @@
+{
+  "split": "test",
+  "num_gallery": 439,
+  "checkpoint": "runs/small_cnn/best.pt",
+  "epoch": 90,
+  "model": {
+    "proj": {
+      "clean": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0,
+        "num_queries": 878
+      },
+      "rot": {
+        "recall@1": 0.984054684638977,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9914578795433044,
+        "num_queries": 878
+      },
+      "sim": {
+        "recall@1": 0.984054684638977,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9912680983543396,
+        "num_queries": 878
+      }
+    },
+    "feat": {
+      "clean": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0,
+        "num_queries": 878
+      },
+      "rot": {
+        "recall@1": 0.9794988632202148,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9895595908164978,
+        "num_queries": 878
+      },
+      "sim": {
+        "recall@1": 0.965831458568573,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.98234623670578,
+        "num_queries": 878
+      }
+    }
+  },
+  "pixel_tta": {
+    "clean": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "num_queries": 878
+    },
+    "rot": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "num_queries": 878
+    },
+    "sim": {
+      "recall@1": 0.5922551155090332,
+      "recall@5": 0.748291552066803,
+      "recall@10": 0.8063781261444092,
+      "mrr": 0.6636247634887695,
+      "num_queries": 878
+    }
+  }
+}

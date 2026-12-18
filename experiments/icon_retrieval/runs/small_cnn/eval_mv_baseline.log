@@ -1,0 +1,42 @@
+ckpt=runs/small_cnn/best.pt token_dim=None split=test gallery=439
+{
+  "global": {
+    "clean": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "num_queries": 878
+    },
+    "rot": {
+      "recall@1": 0.9886105060577393,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9943052530288696,
+      "num_queries": 878
+    },
+    "sim": {
+      "recall@1": 0.9829156994819641,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9914578795433044,
+      "num_queries": 878
+    },
+    "sim_extra": {
+      "recall@1": 0.4874715209007263,
+      "recall@5": 0.7505694627761841,
+      "recall@10": 0.8428245782852173,
+      "mrr": 0.6085108518600464,
+      "num_queries": 878
+    },
+    "sim_occl": {
+      "recall@1": 0.006833713036030531,
+      "recall@5": 0.023917995393276215,
+      "recall@10": 0.04441913589835167,
+      "mrr": 0.025074070319533348,
+      "num_queries": 878
+    }
+  },
+  "late": {},
+  "hybrid_top50": {}
+}
