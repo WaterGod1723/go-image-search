@@ -1,0 +1,821 @@
+{
+  "ckpts": "pure=runs/screen_attn_pos/attn_m0.0_best.pt,mask=runs/screen_attn_pos/attn_m0.1_best.pt,mean=runs/screen_attn_pos/mean_m0.0_best.pt",
+  "rows": [
+    {
+      "query": "TEST10_FROM_grid_view.png",
+      "gt": "grid_view.png",
+      "full": 2,
+      "full_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "2026年7月16日 19_13_34.png",
+        "calculate.png",
+        "2026年7月16日 19_13_32.png"
+      ],
+      "top_center": null,
+      "top_center_top5": [
+        "ChatGPT Image 2026年7月16日 20_59_23.png",
+        "perm_phone.png",
+        "tijianbaojian.png",
+        "baoxiaotuikuan.png",
+        "dingyuehuiyuan.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "ChatGPT Image 2026年7月16日 20_59_23.png",
+        "2026年7月16日 19_13_34.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "grid_view.png",
+        "2026年7月16日 19_13_34.png",
+        "dashboard_76dp.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "2026年7月16日 19_13_32.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "mean": 1,
+      "mean_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png",
+        "tijianbaojian.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ]
+    },
+    {
+      "query": "TEST11_FROM_fushixiebao.png",
+      "gt": "fushixiebao.png",
+      "full": 1,
+      "full_top5": [
+        "fushixiebao.png",
+        "chaoshibianli.png",
+        "dache.png",
+        "fuyejianzhi.png",
+        "jucanqingke.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "fushixiebao.png",
+        "baoxianfeiyong.png",
+        "waimai.png",
+        "huoche.png",
+        "tijianbaojian.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "fushixiebao.png",
+        "jiangjinjixiao.png",
+        "xuefei.png",
+        "maicaishicai.png",
+        "yexiao.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "fushixiebao.png",
+        "waimai.png",
+        "dache.png",
+        "zufangfangdai.png",
+        "chaoshibianli.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "fushixiebao.png",
+        "dache.png",
+        "waimai.png",
+        "zufangfangdai.png",
+        "chaoshibianli.png"
+      ],
+      "mean": 3,
+      "mean_top5": [
+        "waimai.png",
+        "xuefei.png",
+        "fushixiebao.png",
+        "dache.png",
+        "cheliangbaoyang.png"
+      ]
+    },
+    {
+      "query": "TEST12_FROM_fushixiebao.png",
+      "gt": "fushixiebao.png",
+      "full": 1,
+      "full_top5": [
+        "fushixiebao.png",
+        "waimai.png",
+        "chaoshibianli.png",
+        "xuefei.png",
+        "hongbaolijin.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "fushixiebao.png",
+        "baoxianfeiyong.png",
+        "xuefei.png",
+        "waimai.png",
+        "qitazafei.png"
+      ],
+      "grid1": 2,
+      "grid1_top5": [
+        "maicaishicai.png",
+        "fushixiebao.png",
+        "xuefei.png",
+        "waimai.png",
+        "qitazafei.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "fushixiebao.png",
+        "waimai.png",
+        "zufangfangdai.png",
+        "gongzishouru.png",
+        "huoche.png"
+      ],
+      "mask": 2,
+      "mask_top5": [
+        "waimai.png",
+        "fushixiebao.png",
+        "lijinrenqing.png",
+        "shuiguo.png",
+        "touzishouyi.png"
+      ],
+      "mean": 2,
+      "mean_top5": [
+        "waimai.png",
+        "fushixiebao.png",
+        "hongbaolijin.png",
+        "dache.png",
+        "cheliangbaoyang.png"
+      ]
+    },
+    {
+      "query": "TEST13_FROM_huoche.png",
+      "gt": "huoche.png",
+      "full": 1,
+      "full_top5": [
+        "huoche.png",
+        "shoujikuandai.png",
+        "peixunwangke.png",
+        "danche.png",
+        "ditiegongjiao.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "huoche.png",
+        "shoujikuandai.png",
+        "cheliangbaoyang.png",
+        "danche.png",
+        "jiayoutingche.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "huoche.png",
+        "shoujikuandai.png",
+        "peixunwangke.png",
+        "sancan.png",
+        "cheliangbaoyang.png"
+      ],
+      "pure": null,
+      "pure_top5": [
+        "kafei.png",
+        "peixunwangke.png",
+        "sancan.png",
+        "riyongqingjie.png",
+        "guolufei.png"
+      ],
+      "mask": null,
+      "mask_top5": [
+        "peixunwangke.png",
+        "riyongqingjie.png",
+        "guolufei.png",
+        "xuefei.png",
+        "calculate.png"
+      ],
+      "mean": null,
+      "mean_top5": [
+        "peixunwangke.png",
+        "kafei.png",
+        "riyongqingjie.png",
+        "xuefei.png",
+        "cheliangbaoyang.png"
+      ]
+    },
+    {
+      "query": "TEST14_FROM_shoujikuandai.png",
+      "gt": "shoujikuandai.png",
+      "full": 1,
+      "full_top5": [
+        "shoujikuandai.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "xihumeizhuang.png",
+        "danche.png",
+        "grid_view.png"
+      ],
+      "top_center": 3,
+      "top_center_top5": [
+        "tijianbaojian.png",
+        "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "shoujikuandai.png",
+        "xihumeizhuang.png",
+        "dingyuehuiyuan.png"
+      ],
+      "grid1": 2,
+      "grid1_top5": [
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "shoujikuandai.png",
+        "tijianbaojian.png",
+        "perm_phone.png",
+        "content_cut.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "shoujikuandai.png",
+        "huoche.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "danche.png",
+        "sancan.png"
+      ],
+      "mask": 2,
+      "mask_top5": [
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "shoujikuandai.png",
+        "huoche.png",
+        "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "danche.png"
+      ],
+      "mean": null,
+      "mean_top5": [
+        "peixunwangke.png",
+        "kafei.png",
+        "huoche.png",
+        "cheliangbaoyang.png",
+        "riyongqingjie.png"
+      ]
+    },
+    {
+      "query": "TEST15_FROM_shoujikuandai.png",
+      "gt": "shoujikuandai.png",
+      "full": 1,
+      "full_top5": [
+        "shoujikuandai.png",
+        "xihumeizhuang.png",
+        "danche.png",
+        "tijianbaojian.png",
+        "grid_view.png"
+      ],
+      "top_center": 2,
+      "top_center_top5": [
+        "tijianbaojian.png",
+        "shoujikuandai.png",
+        "ditiegongjiao.png",
+        "wuyeweixiu.png",
+        "dingyuehuiyuan.png"
+      ],
+      "grid1": 2,
+      "grid1_top5": [
+        "tijianbaojian.png",
+        "shoujikuandai.png",
+        "account_balance.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png"
+      ],
+      "pure": null,
+      "pure_top5": [
+        "2026年7月16日 19_13_32.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "riyongqingjie.png",
+        "huoche.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "mask": 3,
+      "mask_top5": [
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "2026年7月16日 19_13_34.png",
+        "shoujikuandai.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_32.png"
+      ],
+      "mean": null,
+      "mean_top5": [
+        "huoche.png",
+        "riyongqingjie.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "cheliangbaoyang.png",
+        "peixunwangke.png"
+      ]
+    },
+    {
+      "query": "TEST1_FROM_dashboard_76dp.png",
+      "gt": "dashboard_76dp.png",
+      "full": 1,
+      "full_top5": [
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png",
+        "grid_view.png",
+        "calculate.png",
+        "2026年7月16日 19_13_32.png"
+      ],
+      "top_center": 2,
+      "top_center_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png",
+        "edit_square.png",
+        "check_box.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "2026年7月16日 19_13_34.png",
+        "edit_square.png"
+      ],
+      "pure": 5,
+      "pure_top5": [
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "2026年7月16日 19_13_32.png",
+        "grid_view.png",
+        "2026年7月16日 19_13_34.png",
+        "dashboard_76dp.png"
+      ],
+      "mask": 2,
+      "mask_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "mean": 2,
+      "mean_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "tijianbaojian.png"
+      ]
+    },
+    {
+      "query": "TEST2_FROM_dashboard_76dp.png",
+      "gt": "dashboard_76dp.png",
+      "full": 4,
+      "full_top5": [
+        "ditiegongjiao.png",
+        "tijianbaojian.png",
+        "dingyuehuiyuan.png",
+        "dashboard_76dp.png",
+        "2026年7月16日 19_13_34.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "2026年7月16日 19_13_34.png",
+        "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "tijianbaojian.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "danche.png",
+        "feiji.png",
+        "shoujikuandai.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "fact_check.png",
+        "calculate.png",
+        "check_box.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "calculate.png",
+        "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "fact_check.png"
+      ],
+      "mean": 2,
+      "mean_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "calculate.png",
+        "corporate_fare.png",
+        "2026年7月16日 19_13_34.png"
+      ]
+    },
+    {
+      "query": "TEST3_FROM_account_balance.png",
+      "gt": "account_balance.png",
+      "full": 4,
+      "full_top5": [
+        "shoujikuandai.png",
+        "chaoshibianli.png",
+        "2026年7月16日 19_13_34.png",
+        "account_balance.png",
+        "shuidianranqi.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "account_balance.png",
+        "corporate_fare.png",
+        "auto_awesome_motion.png",
+        "2026年7月16日 19_13_34.png",
+        "calculate.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "account_balance.png",
+        "dashboard_76dp.png",
+        "feiji.png",
+        "grid_view.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "account_balance.png",
+        "auto_awesome_motion.png",
+        "calculate.png",
+        "fact_check.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "account_balance.png",
+        "shoujikuandai.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "danche.png",
+        "auto_awesome_motion.png"
+      ],
+      "mean": 1,
+      "mean_top5": [
+        "account_balance.png",
+        "support_agent.png",
+        "calculate.png",
+        "contract_edit.png",
+        "peixunwangke.png"
+      ]
+    },
+    {
+      "query": "TEST4_FROM_home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+      "gt": "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+      "full": 1,
+      "full_top5": [
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "shoujikuandai.png",
+        "grid_view.png",
+        "danche.png",
+        "dashboard_76dp.png"
+      ],
+      "top_center": 4,
+      "top_center_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "fact_check.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "perm_phone.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "danche.png",
+        "feiji.png",
+        "ditiegongjiao.png",
+        "shoujikuandai.png"
+      ],
+      "pure": 2,
+      "pure_top5": [
+        "fact_check.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "shoujikuandai.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "danche.png",
+        "shoujikuandai.png",
+        "feiji.png",
+        "zujinshouru.png"
+      ],
+      "mean": 1,
+      "mean_top5": [
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "support_agent.png",
+        "riyongqingjie.png",
+        "fact_check.png",
+        "zujinshouru.png"
+      ]
+    },
+    {
+      "query": "TEST5_FROM_fact_check.png",
+      "gt": "fact_check.png",
+      "full": null,
+      "full_top5": [
+        "ditiegongjiao.png",
+        "2026年7月16日 19_13_34.png",
+        "dingyuehuiyuan.png",
+        "tijianbaojian.png",
+        "feiji.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "fact_check.png",
+        "calculate.png",
+        "check_box.png",
+        "contract_edit.png",
+        "edit_square.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "fact_check.png",
+        "calculate.png",
+        "check_box.png",
+        "feiji.png",
+        "contract_edit.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "fact_check.png",
+        "contract_edit.png",
+        "calculate.png",
+        "check_box.png",
+        "edit_square.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "fact_check.png",
+        "contract_edit.png",
+        "check_box.png",
+        "calculate.png",
+        "edit_square.png"
+      ],
+      "mean": 1,
+      "mean_top5": [
+        "fact_check.png",
+        "contract_edit.png",
+        "check_box.png",
+        "calculate.png",
+        "edit_square.png"
+      ]
+    },
+    {
+      "query": "TEST6_FROM_fact_check.png",
+      "gt": "fact_check.png",
+      "full": null,
+      "full_top5": [
+        "jiushuiyanjiu.png",
+        "perm_phone.png",
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "ChatGPT Image 2026年7月16日 20_59_23.png"
+      ],
+      "top_center": null,
+      "top_center_top5": [
+        "phone_in_talk.png",
+        "perm_phone.png",
+        "jiushuiyanjiu.png",
+        "xihumeizhuang.png",
+        "check_box.png"
+      ],
+      "grid1": null,
+      "grid1_top5": [
+        "perm_phone.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "content_cut.png",
+        "ChatGPT Image 2026年7月16日 20_59_23.png",
+        "check_box.png"
+      ],
+      "pure": 3,
+      "pure_top5": [
+        "perm_phone.png",
+        "check_box.png",
+        "fact_check.png",
+        "edit_square.png",
+        "dashboard_76dp.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "fact_check.png",
+        "corporate_fare.png",
+        "check_box.png",
+        "phone_in_talk.png",
+        "xuefei.png"
+      ],
+      "mean": null,
+      "mean_top5": [
+        "corporate_fare.png",
+        "gongzishouru.png",
+        "calculate.png",
+        "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "lingshi.png"
+      ]
+    },
+    {
+      "query": "TEST7_FROM_grid_view.png",
+      "gt": "grid_view.png",
+      "full": null,
+      "full_top5": [
+        "peixunwangke.png",
+        "2026年7月16日 19_13_32.png",
+        "calculate.png",
+        "2026年7月16日 19_13_34.png",
+        "yinpin.png"
+      ],
+      "top_center": 2,
+      "top_center_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "tijianbaojian.png",
+        "shoujikuandai.png",
+        "2026年7月16日 19_13_34.png"
+      ],
+      "grid1": 2,
+      "grid1_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "feiji.png",
+        "dingyuehuiyuan.png"
+      ],
+      "pure": 2,
+      "pure_top5": [
+        "dashboard_76dp.png",
+        "grid_view.png",
+        "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "tijianbaojian.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "grid_view.png",
+        "dashboard_76dp.png",
+        "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "tijianbaojian.png",
+        "shoujikuandai.png"
+      ],
+      "mean": null,
+      "mean_top5": [
+        "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "2026年7月16日 19_13_32.png",
+        "contract_edit.png",
+        "account_balance.png",
+        "2026年7月16日 19_13_34.png"
+      ]
+    },
+    {
+      "query": "TEST8_FROM_support_agent.png",
+      "gt": "support_agent.png",
+      "full": 1,
+      "full_top5": [
+        "support_agent.png",
+        "colors.png",
+        "assistant.png",
+        "account_balance.png",
+        "huoche.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "support_agent.png",
+        "colors.png",
+        "account_balance.png",
+        "assistant.png",
+        "phone_in_talk.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "support_agent.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "colors.png",
+        "phone_in_talk.png",
+        "ditiegongjiao.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "support_agent.png",
+        "assistant.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "colors.png",
+        "supervisor_account.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "support_agent.png",
+        "assistant.png",
+        "baoxianfeiyong.png",
+        "huoche.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "mean": 1,
+      "mean_top5": [
+        "support_agent.png",
+        "assistant.png",
+        "huoche.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "dache.png"
+      ]
+    },
+    {
+      "query": "TEST9_FROM_support_agent.png",
+      "gt": "support_agent.png",
+      "full": null,
+      "full_top5": [
+        "peixunwangke.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "2026年7月16日 19_13_32.png",
+        "account_balance.png",
+        "riyongqingjie.png"
+      ],
+      "top_center": 1,
+      "top_center_top5": [
+        "support_agent.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+        "shoujikuandai.png",
+        "huoche.png",
+        "danche.png"
+      ],
+      "grid1": 1,
+      "grid1_top5": [
+        "support_agent.png",
+        "feiji.png",
+        "ditiegongjiao.png",
+        "shoujikuandai.png",
+        "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+      ],
+      "pure": 1,
+      "pure_top5": [
+        "support_agent.png",
+        "baoxianfeiyong.png",
+        "huoche.png",
+        "dache.png",
+        "phone_in_talk.png"
+      ],
+      "mask": 1,
+      "mask_top5": [
+        "support_agent.png",
+        "baoxianfeiyong.png",
+        "dache.png",
+        "huoche.png",
+        "account_balance.png"
+      ],
+      "mean": 1,
+      "mean_top5": [
+        "support_agent.png",
+        "huoche.png",
+        "dache.png",
+        "cheliangbaoyang.png",
+        "riyongqingjie.png"
+      ]
+    }
+  ],
+  "full": {
+    "n": 15,
+    "top1": 0.5333333333333333,
+    "top5": 0.7333333333333333,
+    "mrr": 0.6
+  },
+  "top_center": {
+    "n": 15,
+    "top1": 0.5333333333333333,
+    "top5": 0.8666666666666667,
+    "mrr": 0.6722222222222223
+  },
+  "grid1": {
+    "n": 15,
+    "top1": 0.6666666666666666,
+    "top5": 0.9333333333333333,
+    "mrr": 0.8
+  },
+  "pure": {
+    "n": 15,
+    "top1": 0.6,
+    "top5": 0.8666666666666667,
+    "mrr": 0.7022222222222222
+  },
+  "mask": {
+    "n": 15,
+    "top1": 0.6666666666666666,
+    "top5": 0.9333333333333333,
+    "mrr": 0.788888888888889
+  },
+  "mean": {
+    "n": 15,
+    "top1": 0.4,
+    "top5": 0.6666666666666666,
+    "mrr": 0.5222222222222223
+  }
+}

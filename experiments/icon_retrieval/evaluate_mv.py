@@ -112,7 +112,9 @@ def main():
     ckpt = torch.load(ROOT / args.ckpt, map_location=device)
     state = ckpt["model"]
     token_dim = 128 if any(k.startswith("token_proj.") for k in state) else None
-    model = SmallIconCNN(token_dim=token_dim).to(device)
+    moe_experts = int(state["moe.router.2.weight"].shape[0]) if "moe.router.2.weight" in state else 0
+    moe_rank = int(state["moe.experts.0.0.weight"].shape[0]) if "moe.experts.0.0.weight" in state else 32
+    model = SmallIconCNN(token_dim=token_dim, moe_experts=moe_experts, moe_rank=moe_rank).to(device)
     model.load_state_dict(state)
     model.eval()
     print(f"ckpt={args.ckpt} token_dim={token_dim} split={args.split} gallery={len(splits[args.split])}")

@@ -186,6 +186,80 @@ def make_views(masks, indices, gen, device, clean_prob=0.25, max_shift=0.08,
     return images
 
 
+def sample_color_bg(b, gen, device):
+    """Background colors for colored icons: white, light, dark, or arbitrary RGB."""
+    style = torch.rand(b, generator=gen).to(device)
+    u = torch.rand(b, 3, generator=gen).to(device)
+    white = torch.ones(b, 3, device=device)
+    light = 0.70 + 0.30 * u
+    dark = 0.02 + 0.26 * u
+    return torch.where(
+        style[:, None] < 0.20,
+        white,
+        torch.where(style[:, None] < 0.45, light, torch.where(style[:, None] < 0.75, dark, u)),
+    )
+
+
+def make_color_views(rgb, alpha, indices, gen, device, clean_prob=0.25, max_shift=0.08,
+                     scale_range=(0.85, 1.10), deterministic=False, return_geom=False,
+                     bg_color=None, grayscale_prob=0.0):
+    """Generate two transformed views of multi-color RGBA icons.
+
+    rgb:   [N,3,64,64] float in [0,1] (straight color)
+    alpha: [N,1,64,64] float in [0,1]
+    Images are warped premultiplied so transparent edges do not bleed black.
+    bg_color=None samples a random broad background per view; pass a [3] or
+    [B,3] tensor for a fixed background (e.g. white for the gallery).
+    """
+    rgb0 = rgb[indices].to(device)
+    alpha0 = alpha[indices].to(device)
+    b = alpha0.shape[0]
+    premul = rgb0 * alpha0
+    views = []
+    geoms = []
+    for _ in range(2):
+        if deterministic:
+            cos = torch.ones(b, device=device)
+            sin = torch.zeros(b, device=device)
+            scale = torch.ones(b, device=device)
+            tx = torch.zeros(b, device=device)
+            ty = torch.zeros(b, device=device)
+        else:
+            cos, sin, scale, tx, ty = sample_geometry(
+                b, gen, device, scale_range=scale_range,
+                max_shift=max_shift, clean_prob=clean_prob,
+            )
+        theta = inverse_affine(cos, sin, scale, tx, ty)
+        grid = F.affine_grid(theta, size=(b, 4, CANVAS, CANVAS), align_corners=False)
+        inp = torch.cat([premul, alpha0], dim=1)
+        warped = F.grid_sample(inp, grid, mode="bilinear", padding_mode="zeros", align_corners=False)
+        wa = warped[:, 3:4].clamp(0, 1)
+        wp = warped[:, :3]
+
+        if bg_color is None:
+            bg = sample_color_bg(b, gen, device)
+        else:
+            bg = bg_color.to(device)
+            if bg.dim() == 1:
+                bg = bg[None, :].expand(b, 3)
+            else:
+                bg = bg[:b]
+        out = wp + bg[:, :, None, None] * (1.0 - wa)
+
+        if grayscale_prob > 0 and not deterministic:
+            gm = (torch.rand(b, generator=gen).to(device) < grayscale_prob)[:, None, None, None]
+            w = torch.tensor([0.299, 0.587, 0.114], device=device)[None, :, None, None]
+            gray = (out * w).sum(dim=1, keepdim=True).expand_as(out)
+            out = torch.where(gm, gray, out)
+
+        views.append(out)
+        geoms.append((cos, sin, scale, tx, ty))
+    images = torch.cat(views, dim=0)
+    if return_geom:
+        return images, geoms
+    return images
+
+
 def add_random_distractor(images, distractor_masks, gen, device, prob=0.4,
                           color_mode="palette"):
     """Add a random solid occluder or a second random icon to each view.

@@ -1,0 +1,47 @@
+{
+  "args": {
+    "data_dir": "data_rl_pos",
+    "encoder_ckpt": "runs/rl_active/encoder/best.pt",
+    "out_dir": "runs/screen_attn_pos_mean150",
+    "configs": "mean:0.0",
+    "epochs": 150,
+    "eval_every": 10,
+    "batch": 128,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "temp": 0.1,
+    "mask_threshold": 0.05,
+    "limit_train": 0,
+    "limit_val": 0,
+    "seed": 42
+  },
+  "configs": {
+    "mean_m0.0": {
+      "pool": "mean",
+      "mask_weight": 0.0,
+      "best_epoch": 140,
+      "val": {
+        "top1": 0.4906303286552429,
+        "top5": 0.77257239818573,
+        "mrr": 0.6011640429496765,
+        "att_in_mask": 0.09312446415424347,
+        "mask_coverage": 0.09312446415424347,
+        "att_lift": 1.0,
+        "entropy": 1.0,
+        "att_loss": 5.545177936553955,
+        "n": 1174
+      },
+      "test": {
+        "top1": 0.37717121839523315,
+        "top5": 0.6600496172904968,
+        "mrr": 0.48430517315864563,
+        "att_in_mask": 0.09109171479940414,
+        "mask_coverage": 0.09109171479940414,
+        "att_lift": 1.0,
+        "entropy": 1.0,
+        "att_loss": 5.545177936553955,
+        "n": 1612
+      }
+    }
+  }
+}

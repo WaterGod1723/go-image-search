@@ -113,6 +113,8 @@ def main():
     parser.add_argument("--no-late", action="store_true", help="global-only ablation")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--eval-every", type=int, default=10)
+    parser.add_argument("--init-ckpt", type=str, default=None,
+                        help="optional checkpoint to initialize the model weights from")
     parser.add_argument("--out-dir", type=str, default="runs/late_cnn")
     args = parser.parse_args()
 
@@ -128,6 +130,10 @@ def main():
     use_late = not args.no_late
 
     model = SmallIconCNN(token_dim=args.token_dim if use_late else None).to(device)
+    if args.init_ckpt:
+        init = torch.load(ROOT / args.init_ckpt, map_location=device)
+        model.load_state_dict(init["model"])
+        print(f"initialized from {args.init_ckpt} (epoch {init.get('epoch')})", flush=True)
     print(f"device={device} mode={'late' if use_late else 'global'} train={n_train} "
           f"val={val_masks.shape[0]} params={count_params(model):,}", flush=True)
 
