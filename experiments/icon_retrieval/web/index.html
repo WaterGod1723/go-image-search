@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图标检索演示</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --line: #e1e6ef;
+    --text: #1c2434;
+    --muted: #6b7689;
+    --accent: #2f6fed;
+    --accent-dark: #1e56c4;
+    --ok: #1c8a4c;
+    --err: #c73333;
+    --warn: #a86a00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+      "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  .status-line { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #eef2fb;
+    color: var(--accent-dark);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .pill.ok { background: #e8f6ee; color: var(--ok); }
+  .pill.warn { background: #fdf3e3; color: var(--warn); }
+  .pill.err { background: #fbeaea; color: var(--err); }
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 880px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 14px;
+    margin: 0 0 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { min-width: 0; }
+  .row .grow { flex: 1; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); margin: 10px 0; }
+  .check input { width: auto; }
+  button {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-dark); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover:not(:disabled) { background: var(--accent-dark); color: #fff; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .msg { font-size: 12px; margin-top: 10px; word-break: break-word; }
+  .msg.err { color: var(--err); }
+  .msg.ok { color: var(--ok); }
+  .msg.muted { color: var(--muted); }
+  .meta-grid { display: grid; grid-template-columns: 84px 1fr; gap: 4px 8px; font-size: 12px; }
+  .meta-grid .k { color: var(--muted); }
+  .meta-grid .v { word-break: break-all; }
+  .dropzone {
+    border: 1.5px dashed var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: #f5f8ff; }
+  .dropzone input { display: none; }
+  .preview {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .preview img {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .preview .info { font-size: 12px; color: var(--muted); word-break: break-all; }
+  .search-controls { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; }
+  .search-controls .topk { width: 92px; }
+  .results-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .results-head .summary { font-size: 12px; color: var(--muted); }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .result {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+  .result .thumb {
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fafbfd;
+    border-bottom: 1px solid var(--line);
+  }
+  .result .thumb img { max-width: 100%; max-height: 128px; display: block; }
+  .result .body { padding: 8px 10px 10px; font-size: 12px; }
+  .result .rank {
+    display: inline-block;
+    font-weight: 600;
+    color: var(--accent-dark);
+    margin-right: 6px;
+  }
+  .result .name { font-weight: 600; word-break: break-all; }
+  .result .rel { color: var(--muted); font-size: 11px; word-break: break-all; margin: 2px 0 6px; }
+  .result .scores { color: var(--muted); font-size: 11px; line-height: 1.6; }
+  .result .scores b { color: var(--text); font-weight: 600; }
+  .empty {
+    padding: 40px 10px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .spinner {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid #cfd8e8;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    vertical-align: -2px;
+    margin-right: 5px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>图标检索演示</h1>
+  <div class="status-line" id="status-line">
+    <span class="pill" id="pill-conn">连接中…</span>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>图库索引</h2>
+      <label for="dir-input">图库目录路径（服务器机器上的路径，可用相对路径）</label>
+      <div class="row">
+        <input type="text" id="dir-input" class="grow" placeholder="例如 data/icons 或 D:\icons" value="data/icons">
+        <button id="pick-btn" title="在运行服务器的机器上打开文件夹选择窗口">选择…</button>
+      </div>
+      <label class="check" for="recursive-input">
+        <input type="checkbox" id="recursive-input" checked>
+        递归扫描子目录
+      </label>
+      <div class="row">
+        <button id="build-btn" class="primary">构建索引</button>
+        <span id="build-status" class="msg muted" style="margin-top:0"></span>
+      </div>
+      <div id="build-msg" class="msg"></div>
+      <div class="card" style="margin:14px 0 0; background:#fafbfd;">
+        <div class="meta-grid" id="index-meta">
+          <div class="k">索引</div><div class="v">尚未构建</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>模型状态</h2>
+      <div class="meta-grid" id="model-meta">
+        <div class="k">状态</div><div class="v">加载中…</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>以图搜图</h2>
+      <div class="dropzone" id="dropzone">
+        点击选择图片，或把图片拖到这里
+        <input type="file" id="file-input" accept="image/*">
+      </div>
+      <div class="preview" id="preview" style="display:none;">
+        <img id="preview-img" alt="query preview">
+        <div class="info" id="preview-info"></div>
+      </div>
+      <div class="search-controls">
+        <div class="topk">
+          <label for="topk-input">返回数量</label>
+          <input type="number" id="topk-input" min="1" max="100" value="12">
+        </div>
+        <button id="search-btn" class="primary">搜索</button>
+        <span id="search-status" class="msg muted" style="margin-top:0"></span>
+      </div>
+      <div id="search-msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="results-head">
+        <h2 style="margin:0;">检索结果</h2>
+        <span class="summary" id="results-summary"></span>
+      </div>
+      <div id="results">
+        <div class="empty">选择一张查询图并点击「搜索」</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    queryDataUrl: null,
+    queryName: "",
+    busy: false,
+    status: null
+  };
+
+  function showMsg(el, text, cls) {
+    el.textContent = text || "";
+    el.className = "msg" + (cls ? " " + cls : "");
+  }
+
+  function pill(text, cls) {
+    var s = document.createElement("span");
+    s.className = "pill" + (cls ? " " + cls : "");
+    s.textContent = text;
+    return s;
+  }
+
+  function setStatusLine(model, index) {
+    var line = $("status-line");
+    line.innerHTML = "";
+    if (!model) {
+      line.appendChild(pill("未连接", "err"));
+      return;
+    }
+    line.appendChild(pill("后端: " + (model.backend || "?"), "ok"));
+    if (model.residual_mode) {
+      var rtxt = "Residual: " + model.residual_mode;
+      if (model.residual_beta !== undefined && model.residual_beta !== null) {
+        rtxt += " (β=" + Number(model.residual_beta).toFixed(4) + ")";
+      }
+      line.appendChild(pill(rtxt));
+    }
+    line.appendChild(pill("模型: " + shortPath(model.ckpt)));
+    if (model.o_ckpt) line.appendChild(pill("O: " + shortPath(model.o_ckpt)));
+    line.appendChild(pill("设备: " + (model.device || "?")));
+    if (model.saliency_ckpt) {
+      line.appendChild(pill("Saliency: " + shortPath(model.saliency_ckpt)));
+    } else {
+      line.appendChild(pill("Saliency: 关闭", "warn"));
+    }
+    if (index) {
+      line.appendChild(pill("索引: " + index.size + " 张", "ok"));
+    } else {
+      line.appendChild(pill("索引: 未构建", "warn"));
+    }
+  }
+
+  function shortPath(p) {
+    if (!p) return "";
+    var s = String(p);
+    if (s.length <= 42) return s;
+    return "…" + s.slice(s.length - 41);
+  }
+
+  function renderMeta(container, rows) {
+    container.innerHTML = "";
+    rows.forEach(function (r) {
+      var k = document.createElement("div");
+      k.className = "k";
+      k.textContent = r[0];
+      var v = document.createElement("div");
+      v.className = "v";
+      v.textContent = (r[1] === null || r[1] === undefined || r[1] === "") ? "—" : String(r[1]);
+      container.appendChild(k);
+      container.appendChild(v);
+    });
+  }
+
+  function renderStatus(st) {
+    state.status = st;
+    var m = st.model || {};
+    var idx = st.index;
+    setStatusLine(m, idx);
+    renderMeta($("model-meta"), [
+      ["后端", m.backend],
+      ["主权重", m.ckpt],
+      ["O 权重", m.o_ckpt],
+      ["设备", m.device],
+      ["token 维度", m.token_dim],
+      ["verifier epoch", m.verifier_epoch],
+      ["O epoch", m.o_epoch],
+      ["Saliency", m.saliency_ckpt || "已关闭"],
+      ["SearchVerifier", m.has_verifier ? "已加载" : "未使用"],
+      ["Residual mode", m.residual_mode || "—"],
+      ["Residual β", (m.residual_beta !== undefined && m.residual_beta !== null)
+        ? String(m.residual_beta) : "—"]
+    ]);
+    if (idx) {
+      renderMeta($("index-meta"), [
+        ["图标数", idx.size],
+        ["来源", idx.source],
+        ["递归", idx.recursive ? "是" : "否"],
+        ["构建时间", idx.built_at],
+        ["耗时", idx.elapsed + " s"],
+        ["后端", idx.backend],
+        ["fine 特征", idx.has_fine ? "有" : "无"],
+        ["alpha 模板", idx.has_alpha ? "有" : "无"],
+        ["跳过", idx.skipped],
+        ["扫描文件", idx.total_files]
+      ]);
+    } else {
+      renderMeta($("index-meta"), [["索引", "尚未构建"]]);
+    }
+  }
+
+  function refreshStatus() {
+    return fetch("/api/status")
+      .then(function (r) { return r.json(); })
+      .then(function (st) { renderStatus(st); return st; })
+      .catch(function (e) {
+        $("status-line").innerHTML = "";
+        $("status-line").appendChild(pill("状态获取失败", "err"));
+        renderMeta($("model-meta"), [["错误", String(e)]]);
+      });
+  }
+
+  function postJson(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || j.error) {
+          throw new Error(j.error || ("HTTP " + r.status));
+        }
+        return j;
+      });
+    });
+  }
+
+  // ---- folder picker (native chooser on the server machine) ----
+  $("pick-btn").addEventListener("click", function () {
+    var btn = this;
+    btn.disabled = true;
+    postJson("/api/pick-folder", {})
+      .then(function (j) {
+        if (j.path) $("dir-input").value = j.path;
+      })
+      .catch(function (e) {
+        showMsg($("build-msg"), "选择目录失败：" + e.message, "err");
+      })
+      .then(function () { btn.disabled = false; });
+  });
+
+  // ---- build index ----
+  $("build-btn").addEventListener("click", function () {
+    if (state.busy) return;
+    var path = $("dir-input").value.trim();
+    if (!path) {
+      showMsg($("build-msg"), "请输入图库目录路径", "err");
+      return;
+    }
+    state.busy = true;
+    var btn = this;
+    btn.disabled = true;
+    $("build-status").innerHTML = '<span class="spinner"></span>正在构建索引…（大目录可能需要 1–2 分钟）';
+    showMsg($("build-msg"), "", "");
+    postJson("/api/build", { path: path, recursive: $("recursive-input").checked })
+      .then(function (j) {
+        renderStatus(j.status);
+        var idx = j.status.index;
+        var msg = "索引构建完成：" + idx.size + " 张图标，耗时 " + idx.elapsed + " s";
+        if (j.skipped && j.skipped.length) {
+          msg += "，跳过 " + j.skipped.length + " 个文件";
+        }
+        showMsg($("build-msg"), msg, "ok");
+      })
+      .catch(function (e) {
+        showMsg($("build-msg"), "构建失败：" + e.message, "err");
+      })
+      .then(function () {
+        state.busy = false;
+        btn.disabled = false;
+        $("build-status").textContent = "";
+      });
+  });
+
+  // ---- query image selection ----
+  function setQueryFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      state.queryDataUrl = reader.result;
+      state.queryName = file.name || "query";
+      $("preview").style.display = "flex";
+      $("preview-img").src = state.queryDataUrl;
+      $("preview-info").textContent = state.queryName + " (" +
+        Math.max(1, Math.round(file.size / 1024)) + " KB)";
+      showMsg($("search-msg"), "", "");
+    };
+    reader.onerror = function () {
+      showMsg($("search-msg"), "读取图片失败", "err");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  $("dropzone").addEventListener("click", function () {
+    $("file-input").click();
+  });
+  $("file-input").addEventListener("change", function () {
+    if (this.files && this.files[0]) setQueryFile(this.files[0]);
+  });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    $("dropzone").addEventListener(ev, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.classList.add("drag");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    $("dropzone").addEventListener(ev, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.classList.remove("drag");
+    });
+  });
+  $("dropzone").addEventListener("drop", function (e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files[0]) setQueryFile(dt.files[0]);
+  });
+
+  // ---- search ----
+  function escapeText(s) {
+    var d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  }
+
+  function renderResults(res) {
+    var box = $("results");
+    var results = res.results || [];
+    $("results-summary").textContent = results.length
+      ? ("mode: " + res.mode + " · 图库 " + res.gallery_size + " 张 · 返回 " +
+         results.length + " 条（topk=" + res.topk + "）")
+      : ("mode: " + res.mode + " · 图库 " + res.gallery_size + " 张");
+    if (!results.length) {
+      box.innerHTML = '<div class="empty">没有结果</div>';
+      return;
+    }
+    var html = '<div class="results-grid">';
+    results.forEach(function (r) {
+      var score = (r.score !== undefined && r.score !== null) ? r.score : "-";
+      var gscore = (r.global_score !== undefined && r.global_score !== null) ? r.global_score : "-";
+      var scoreLabel = (res.mode === "residual_verifier") ? "最终 score (V_res)" : "score";
+      var scoresHtml = scoreLabel + ": <b>" + escapeText(score) + "</b><br>" +
+                       "O global: <b>" + escapeText(gscore) + "</b>";
+      if (r.global_rank !== undefined) {
+        scoresHtml += " · 全库第 " + escapeText(r.global_rank) + " 名";
+      }
+      if (r.o_hybrid_score !== undefined) {
+        scoresHtml += "<br>O late (候选内): " + escapeText(r.o_hybrid_score);
+      }
+      if (r.residual_g !== undefined && r.residual_g !== null) {
+        scoresHtml += " · g: " + escapeText(r.residual_g);
+      }
+      var imgUrl = "/api/image?idx=" + encodeURIComponent(r.idx) + "&size=128";
+      html += '<div class="result">' +
+        '<div class="thumb"><img loading="lazy" src="' + imgUrl + '" alt=""></div>' +
+        '<div class="body">' +
+          '<div><span class="rank">#' + escapeText(r.rank) + '</span>' +
+          '<span class="name">' + escapeText(r.name) + '</span></div>' +
+          '<div class="rel">' + escapeText(r.rel_path) + '</div>' +
+          '<div class="scores">' + scoresHtml + '</div>' +
+        '</div></div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  $("search-btn").addEventListener("click", function () {
+    if (state.busy) return;
+    var st = state.status;
+    if (st && !st.index) {
+      showMsg($("search-msg"), "索引尚未构建，请先构建索引", "err");
+      return;
+    }
+    if (!state.queryDataUrl) {
+      showMsg($("search-msg"), "请先选择一张查询图片", "err");
+      return;
+    }
+    var topk = parseInt($("topk-input").value, 10);
+    if (!(topk >= 1)) topk = 12;
+    if (topk > 100) topk = 100;
+    state.busy = true;
+    var btn = this;
+    btn.disabled = true;
+    $("search-status").innerHTML = '<span class="spinner"></span>搜索中…';
+    showMsg($("search-msg"), "", "");
+    var t0 = Date.now();
+    postJson("/api/search", { image: state.queryDataUrl, topk: topk })
+      .then(function (j) {
+        renderResults(j);
+        var dt = ((Date.now() - t0) / 1000).toFixed(2);
+        showMsg($("search-msg"), "搜索完成，用时 " + dt + " s", "ok");
+      })
+      .catch(function (e) {
+        showMsg($("search-msg"), "搜索失败：" + e.message, "err");
+      })
+      .then(function () {
+        state.busy = false;
+        btn.disabled = false;
+        $("search-status").textContent = "";
+      });
+  });
+
+  // ---- boot ----
+  refreshStatus();
+  setInterval(function () {
+    if (!state.busy) refreshStatus();
+  }, 15000);
+})();
+</script>
+</body>
+</html>

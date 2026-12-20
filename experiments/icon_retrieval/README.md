@@ -172,10 +172,13 @@ python3 web_app.py --port 7860
 # 打开 http://127.0.0.1:7860
 ```
 
-- 默认使用 `runs/color_mix_ft_balanced/best.pt` 和 `runs/saliency_v2/best.pt`，启动时自动加载（MPS 可用时用 MPS）；可传 `--ckpt runs/moe_style/best.pt` 或 `runs/late_corr_broad/best.pt` 切换模型，`--no-saliency` 可关闭学习式截图区域提取。
+- 默认后端为当前最佳 mono 模型 **Round 19 残差 SearchVerifier**：`runs/r19_resv_s42/best.pt`（ShapeHead 已内嵌）+ 候选生成 O `runs/r2_ctrl_late_corr_broad/best.pt`，以及 `runs/saliency_v2/best.pt`（缺失时自动禁用）；MPS 可用时用 MPS。`--backend auto` 会根据 ckpt 字段自动识别 `residual_verifier` / `search_verifier` / `legacy`：
+  - Round 13 SearchVerifier：`--backend search_verifier --ckpt runs/r13_s1_s42/best.pt`（无 `residual_*` 字段，仍用旧的 `score_pairs` 评分）；
+  - 旧 SmallIconCNN：`--backend legacy --ckpt runs/late_corr_broad/best.pt`（或 `runs/color_mix_ft_balanced/best.pt` 等）；
+  - `--no-saliency` 可关闭学习式截图区域提取。
 - 页面输入本机目录路径即可构建索引，也可以点击“选择文件夹”打开系统目录选择窗口；支持递归扫描和 png/jpg/jpeg/webp/bmp/gif/ico/tif。
 - 支持点击选择图片、拖拽图片，以及 Ctrl+V / ⌘V 直接粘贴截图或图标进行检索。
-- 检索流程：查询图预处理为 64×64 图标 → 全局向量 top-50 粗召回 → 16 个局部 token 的 MaxSim 晚交互重排。
+- 检索流程（R19 residual 后端，与 `eval_res_verifier.py` 评估协议一致）：查询图预处理为 64×64 图标 → O global top-50 粗召回 → 候选 O late MaxSim 掩码到 top-50（`hsim`）→ 冻结 ShapeHead 预测查询图 32/16 可见性/遮挡图 → 冻结 `16+refine` 单仿射模板对齐 `T_hat` → SearchVerifier 残差 `g` → 最终分数 `V_res = β·hsim + g`（`β = 1/0.07 = 14.2857`，`residual_mode = O_hybrid_over_0.07_plus_g`）降序返回（最多展示 50 条；默认 12 条）。状态栏/模型状态会显示后端与 Residual mode/β。
 - 查询预处理：单通道 mask 文件渲染成深色图标 + 白色背景；彩色/RGBA 图标保留原色，按 alpha 裁剪居中；不透明截图用学习式 saliency 提取图标区域、去除文字/背景后再归一化。结果缩略图对彩色图直接显示原图，对单通道 mask 显示归一化后的深色图标。
 - 索引保存在内存中，重启服务后需重新点击构建。
 
