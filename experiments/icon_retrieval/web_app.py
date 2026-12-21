@@ -28,6 +28,9 @@ from PIL import Image, ImageOps
 from icon_utils import composite_tensor, image_to_foreground, normalize_icon
 from model import SmallIconCNN
 from saliency import SaliencyNet, predict_mask, screenshot_to_tensor, mask_to_clean_crop
+from screen_attn import SpatialAttentionHead
+from screen_rerank_heatmap import aligned_roi, foreground_boxes, heatmap_boxes
+from screen_rerank_heatmap_v2 import DenseHeatmapPairScorerV2
 
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = ROOT / "web"
@@ -50,6 +53,14 @@ STATE = {
     "epoch": None,
     "index": None,  # dict(paths, rel_paths, global, tokens, source, recursive, built_at, elapsed)
     "lock": threading.Lock(),
+    "pipeline": "legacy",
+    "screen_encoder": None,
+    "screen_head": None,
+    "reranker": None,
+    "encoder_ckpt": None,
+    "attn_ckpt": None,
+    "rerank_ckpt": None,
+    "rerank_topk": 20,
 }
 
 
@@ -173,6 +184,132 @@ def iter_image_files(directory, recursive):
     else:
         files = [p for p in directory.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS]
     return sorted(files, key=lambda p: str(p).lower())
+
+
+def preprocess_rerank_query(im):
+    """Prepare a full query image for the screen-attention + reranker pipeline.
+
+    Opaque screenshots are passed whole to the 128x128 attention model (no
+    manual crop / saliency cutout). Clean transparent or single-channel icons
+    are normalized and placed centered on a 128x128 white canvas.
+    """
+    if im.mode in ("L", "1"):
+        t64 = preprocess_pil(im)
+    elif has_real_transparency(im):
+        t64 = preprocess_pil(im)
+    else:
+        rgb = ImageOps.exif_transpose(im).convert("RGB").resize((128, 128), Image.LANCZOS)
+        arr = np.asarray(rgb, dtype=np.float32) / 255.0
+        return torch.from_numpy(arr.transpose(2, 0, 1).copy())
+    canvas = torch.ones(3, 128, 128, dtype=torch.float32)
+    canvas[:, 32:96, 32:96] = t64
+    return canvas
+
+
+@torch.no_grad()
+def build_index_rerank(directory, recursive, device):
+    """Build clean-icon global + dense 8x8 gallery features for the reranker."""
+    t0 = time.time()
+    files = iter_image_files(directory, recursive)
+    if not files:
+        raise ValueError(f"目录下没有可用图片：{directory}")
+    enc = STATE["screen_encoder"]
+    enc.eval()
+    paths, rel_paths, zs, maps = [], [], [], []
+    skipped = []
+    batch_imgs, batch_meta = [], []
+
+    def flush():
+        if not batch_imgs:
+            return
+        xb = torch.stack(batch_imgs, dim=0)
+        boxes = foreground_boxes(xb, side=8, margin=0.25)
+        x = xb.to(device)
+        f = enc.stage3(enc.stage2(enc.stage1(enc.stem(x))))
+        maps.append(aligned_roi(f.detach().float().cpu(), boxes, out=8).half())
+        z = F.normalize(enc(x), dim=-1).float().cpu()
+        zs.append(z)
+        for p in batch_meta:
+            paths.append(p)
+            rel_paths.append(str(p.relative_to(directory)))
+        batch_imgs.clear()
+        batch_meta.clear()
+
+    for p in files:
+        try:
+            tensor = preprocess_file(p)
+        except Exception as e:
+            skipped.append({"path": str(p), "error": str(e)})
+            continue
+        batch_imgs.append(tensor)
+        batch_meta.append(p)
+        if len(batch_imgs) >= 64:
+            flush()
+    flush()
+    if not paths:
+        raise ValueError("没有成功读取任何图片")
+    return {
+        "paths": paths,
+        "rel_paths": rel_paths,
+        "global": torch.cat(zs, dim=0),
+        "dense": torch.cat(maps, dim=0),
+        "tokens": None,
+        "source": str(directory),
+        "recursive": recursive,
+        "total_files": len(files),
+        "skipped": skipped,
+        "built_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "elapsed": round(time.time() - t0, 2),
+        "is_late": False,
+    }
+
+
+@torch.no_grad()
+def search_index_rerank(query_tensor, index, topk, enc, head, reranker, device):
+    """Full screenshot -> heatmap ROI -> dense pair rerank over stage-1 top-K."""
+    if index is None or len(index["paths"]) == 0:
+        raise ValueError("索引为空，请先构建索引")
+    topk = max(1, min(int(topk), 100))
+    x = query_tensor.unsqueeze(0).to(device)
+    f = enc.stage3(enc.stage2(enc.stage1(enc.stem(x))))
+    qz, attn = head(f)
+    gz = index["global"].to(device)
+    gsim = (qz @ gz.T)[0]
+    n = gz.shape[0]
+    k_rerank = min(int(STATE["rerank_topk"]), n)
+    cand_k = min(max(topk, k_rerank), n)
+    top_idx = gsim.topk(cand_k).indices
+    boxes = heatmap_boxes(attn, grid=16, mass=0.9, margin=0.25)
+    fc = f.detach().float().cpu()
+    ac = attn.detach().float().cpu()
+    bc = boxes.cpu()
+    qmap = aligned_roi(fc, bc, out=8)
+    amap = aligned_roi(ac.view(-1, 1, 16, 16), bc, out=8)
+    amap = amap / amap.amax(dim=(2, 3), keepdim=True).clamp_min(1e-6)
+    rerank_idx = top_idx[:k_rerank]
+    gmap = index["dense"][rerank_idx.cpu()].float().to(device)
+    gs = gsim[rerank_idx].float().unsqueeze(0).to(device)
+    scores = reranker(qmap.to(device), gmap.unsqueeze(0), amap.to(device), gs)[0]
+    order = scores.argsort(descending=True).cpu()
+    final_order = torch.cat([rerank_idx.cpu()[order], top_idx[k_rerank:].cpu()], 0)[:topk]
+    results = []
+    score_by_idx = {}
+    for j, pos in enumerate(order.tolist()):
+        score_by_idx[int(rerank_idx[pos].item())] = float(scores[pos].item())
+    for idx_t in final_order.tolist():
+        idx = int(idx_t)
+        gval = float(gsim[idx].item())
+        sval = score_by_idx.get(idx, gval)
+        results.append({
+            "idx": idx,
+            "rank": len(results) + 1,
+            "name": index["paths"][idx].stem,
+            "rel_path": index["rel_paths"][idx],
+            "path": str(index["paths"][idx]),
+            "score": round(sval, 4),
+            "global_score": round(gval, 4),
+        })
+    return {"mode": "rerank", "topk": topk, "gallery_size": n, "results": results}
 
 
 @torch.no_grad()
@@ -371,6 +508,11 @@ def status_payload():
             "token_dim": STATE["token_dim"],
             "epoch": STATE["epoch"],
             "saliency_ckpt": STATE["saliency_ckpt"],
+            "pipeline": STATE["pipeline"],
+            "encoder_ckpt": STATE["encoder_ckpt"],
+            "attn_ckpt": STATE["attn_ckpt"],
+            "rerank_ckpt": STATE["rerank_ckpt"],
+            "rerank_topk": STATE["rerank_topk"],
         },
         "index": None,
     }
@@ -479,16 +621,26 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError(f"目录不存在：{directory}")
                 recursive = bool(data.get("recursive", True))
                 with STATE["lock"]:
-                    index = build_index(directory, recursive, STATE["model"], STATE["device"])
+                    if STATE["pipeline"] == "rerank":
+                        index = build_index_rerank(directory, recursive, STATE["device"])
+                    else:
+                        index = build_index(directory, recursive, STATE["model"], STATE["device"])
                     STATE["index"] = index
                 self.send_json({"ok": True, "status": status_payload(), "skipped": index["skipped"][:30]})
                 return
             if path == "/api/search":
                 im = decode_data_url(data.get("image", ""))
                 topk = int(data.get("topk", 12))
-                query_tensor = preprocess_query_pil(im)
                 with STATE["lock"]:
-                    res = search_index(query_tensor, STATE["index"], topk, STATE["model"], STATE["device"])
+                    if STATE["pipeline"] == "rerank":
+                        query_tensor = preprocess_rerank_query(im)
+                        res = search_index_rerank(
+                            query_tensor, STATE["index"], topk,
+                            STATE["screen_encoder"], STATE["screen_head"],
+                            STATE["reranker"], STATE["device"])
+                    else:
+                        query_tensor = preprocess_query_pil(im)
+                        res = search_index(query_tensor, STATE["index"], topk, STATE["model"], STATE["device"])
                 self.send_json({"ok": True, **res})
                 return
             self.send_json({"error": "not found"}, 404)
@@ -507,6 +659,12 @@ def main():
     parser.add_argument("--saliency-ckpt", default=DEFAULT_SALIENCY)
     parser.add_argument("--no-saliency", action="store_true", help="disable learned screenshot region extraction")
     parser.add_argument("--device", default=None, help="mps / cpu / auto")
+    parser.add_argument("--pipeline", choices=["legacy", "rerank"], default="legacy",
+                        help="legacy: old vector+MaxSim; rerank: full-screenshot attention + dense pair reranker")
+    parser.add_argument("--encoder-ckpt", default="runs/screen_attn_finetune_pos_8v/encoder_best.pt")
+    parser.add_argument("--attn-ckpt", default="runs/screen_attn_finetune_pos_8v/head_best.pt")
+    parser.add_argument("--rerank-ckpt", default="runs/screen_rerank_heatmap_v2_top20/best.pt")
+    parser.add_argument("--rerank-topk", type=int, default=20)
     args = parser.parse_args()
 
     if args.device in (None, "auto"):
@@ -521,7 +679,7 @@ def main():
 
     model, token_dim, epoch = load_model(ckpt_path, device)
     sal_ckpt = None
-    if not args.no_saliency:
+    if args.pipeline == "legacy" and not args.no_saliency:
         sal_path = Path(args.saliency_ckpt)
         if not sal_path.is_absolute():
             sal_path = ROOT / sal_path
@@ -533,17 +691,51 @@ def main():
         saliency.eval()
         sal_ckpt = str(sal_path.relative_to(ROOT)) if sal_path.is_relative_to(ROOT) else str(sal_path)
         STATE["saliency"] = saliency
+    if args.pipeline == "rerank":
+        enc_path = Path(args.encoder_ckpt)
+        if not enc_path.is_absolute():
+            enc_path = ROOT / enc_path
+        attn_path = Path(args.attn_ckpt)
+        if not attn_path.is_absolute():
+            attn_path = ROOT / attn_path
+        rer_path = Path(args.rerank_ckpt)
+        if not rer_path.is_absolute():
+            rer_path = ROOT / rer_path
+        for pth, label in ((enc_path, "编码器权重"), (attn_path, "注意力头权重"), (rer_path, "重排器权重")):
+            if not pth.exists():
+                raise SystemExit(f"找不到{label}：{pth}")
+        enc, _, _ = load_model(enc_path, device)
+        st = torch.load(attn_path, map_location="cpu", weights_only=False)
+        head = SpatialAttentionHead(pool=st.get("pool", "attn")).to(device)
+        head.load_state_dict(st["model"])
+        head.eval()
+        rk = torch.load(rer_path, map_location="cpu", weights_only=False)
+        ra = rk.get("args", {})
+        reranker = DenseHeatmapPairScorerV2(
+            hidden=ra.get("hidden", 32), dropout=ra.get("dropout", 0.1),
+            product=ra.get("product", False), pool=ra.get("pool", "mean"),
+            soft_weight=ra.get("soft_weight", False)).to(device)
+        reranker.load_state_dict(rk["model"])
+        reranker.eval()
+        STATE.update({
+            "screen_encoder": enc, "screen_head": head, "reranker": reranker,
+            "encoder_ckpt": str(args.encoder_ckpt), "attn_ckpt": str(args.attn_ckpt),
+            "rerank_ckpt": str(args.rerank_ckpt), "rerank_topk": int(args.rerank_topk),
+        })
     STATE.update({
         "model": model,
-        "ckpt": str(ckpt_path.relative_to(ROOT)) if ckpt_path.is_relative_to(ROOT) else str(ckpt_path),
+        "ckpt": str(enc_path) if args.pipeline == "rerank" else (str(ckpt_path.relative_to(ROOT)) if ckpt_path.is_relative_to(ROOT) else str(ckpt_path)),
         "device": device,
         "token_dim": token_dim,
         "epoch": epoch,
         "saliency": STATE["saliency"],
         "saliency_ckpt": sal_ckpt,
+        "pipeline": args.pipeline,
     })
-    print(f"model={STATE['ckpt']} device={device} token_dim={token_dim} epoch={epoch} "
+    print(f"pipeline={args.pipeline} model={STATE['ckpt']} device={device} token_dim={token_dim} epoch={epoch} "
           f"saliency={sal_ckpt}", flush=True)
+    if args.pipeline == "rerank":
+        print(f"reranker={args.rerank_ckpt} topk={args.rerank_topk}", flush=True)
     print(f"open http://{args.host}:{args.port}", flush=True)
 
     server = ThreadingHTTPServer((args.host, args.port), Handler)

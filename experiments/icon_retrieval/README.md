@@ -706,3 +706,54 @@ python3 train_screen_rerank_heatmap.py \
 ```
 
 主要文件：`screen_rerank_heatmap.py`、`train_screen_rerank_heatmap.py`；结果在 `runs/screen_rerank_heatmap/eval.json`、`runs/screen_rerank_heatmap/best.pt`。
+
+
+## 二阶段重排优化：ROI 诊断、重排器增强与 top-20 候选
+
+约束：实际查询仍然输入**完整截图**，不依赖任何人工裁剪、抠图或真值 mask；ROI 对齐只使用完整截图经第一阶段模型预测的 attention 热力图，在特征图上完成。
+
+### Oracle ROI 诊断（仅诊断，不进入推理）
+
+用真值 mask bbox 替换热力图 bbox 重新对齐 query 特征，冻结现有二阶段重排器评测：
+
+| 方法 | val R@1 | test R@1 | test R@5 | test MRR |
+|---|---:|---:|---:|---:|
+| 热力图 ROI（原结果） | 0.8867 | 0.8505 | 0.9454 | 0.8910 |
+| 真值 mask ROI + attention map | 0.8901 | 0.8623 | 0.9442 | 0.8979 |
+| 真值 mask ROI + mask map | 0.8893 | 0.8617 | 0.9460 | 0.8976 |
+
+- 热力图 bbox 与真值 mask bbox 的平均 IoU：val `0.752`，test `0.739`。
+- 真值 ROI 只带来 val `+0.34` 个点、test `+1.2` 个点的 top-1 提升，说明当前瓶颈主要不在 ROI 定位，而在二阶段配对特征和训练本身。
+- `eval_oracle_roi.py` 中的真值 mask 只用于上限诊断，不属于实际查询流程。
+
+### 重排器与训练改进
+
+- `screen_rerank_heatmap_v2.py`：在原 Q/G/差值/cosine/heatmap 输入上增加 `q*g` 乘积通道；按 heatmap 对 query 特征做软加权；对每个 query-candidate 的 8×8 pair 分数图按 heatmap 加权池化，而不是全图等权平均。
+- `train_screen_rerank_heatmap_v2.py`：支持 hidden=48、feature dropout=0.05、训练候选扩到 top-20；top-20 候选直接由缓存的第一阶段全局向量重新取 top-k，无需重建特征。
+- 仍只在 val 选 checkpoint，test 只在最后评估；测试集候选集从 top-10 扩到 top-20 后候选召回为 `0.9789`（原 top-10 为 `0.9609`）。
+
+### 结果
+
+| 方法 | 候选数 | val R@1 / R@5 | test R@1 / R@5 / R@10 | test MRR |
+|---|---:|---:|---:|---:|
+| 第一阶段 global | - | 0.841 / 0.960 | 0.775 / 0.934 / 0.961 | 0.844 |
+| 原热力图稠密重排 | 10 | 0.887 / 0.967 | 0.850 / 0.945 / 0.961 | 0.891 |
+| v2 重排（soft ROI + 加权池化 + 乘积通道 + hidden 48） | 10 | 0.894 / 0.968 | 0.852 / 0.947 / 0.961 | 0.893 |
+| v2 重排 + top-20 候选 | 20 | **0.895 / 0.971** | **0.862 / 0.951 / 0.968** | **0.903** |
+
+- 最优配置为 top-20 候选 + v2 重排器（best epoch 10），test R@1 相比原重排 `0.8505 → 0.8623`（+1.2 个点），R@5 `0.9454 → 0.9510`，R@10 `0.9609 → 0.9684`，MRR `0.8910 → 0.9029`。
+- 域内看 test top-1：mono `0.662 → 0.790`，color `0.911 → 0.948`；剩余错误仍以 mono 线条图标为主。
+- 尝试过的其他组合没有在 val 上胜出：空间 TTA（val 0.885）、与原 top-10 模型 ensemble（val 0.888）、以及只训练 top-20 但推理扩到 top-50（val top-1 持平 0.895、test top-1 持平 0.862）。
+
+### 复现
+
+```bash
+python3 train_screen_rerank_heatmap_v2.py \
+  --out-dir runs/screen_rerank_heatmap_v2_top20 --topk 20 --epochs 10 \
+  --hidden 48 --product --pool attn --soft-weight --feature-dropout 0.05
+
+# 仅对照诊断：
+python3 eval_oracle_roi.py --out runs/screen_rerank_heatmap/oracle_roi.json
+```
+
+主要文件：`screen_rerank_heatmap_v2.py`、`train_screen_rerank_heatmap_v2.py`、`eval_oracle_roi.py`、`eval_rerank_ensemble_tta.py`；结果在 `runs/screen_rerank_heatmap_v2_top20/eval.json`、`runs/screen_rerank_heatmap/oracle_roi.json`。

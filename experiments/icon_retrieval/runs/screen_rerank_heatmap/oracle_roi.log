@@ -1,0 +1,5 @@
+val oracle_box_attn_map rerank {'n': 1174, 'top1': 0.8901192545890808, 'top5': 0.9718909859657288, 'top10': 0.9795570969581604, 'mrr': 0.9266846179962158, 'candidate_recall': 0.9795570969581604}
+val oracle_box_mask_map rerank {'n': 1174, 'top1': 0.8892674446105957, 'top5': 0.9718909859657288, 'top10': 0.9795570969581604, 'mrr': 0.9263415932655334, 'candidate_recall': 0.9795570969581604}
+test oracle_box_attn_map rerank {'n': 1612, 'top1': 0.8622828722000122, 'top5': 0.944168746471405, 'top10': 0.960918128490448, 'mrr': 0.8979400396347046, 'candidate_recall': 0.960918128490448}
+test oracle_box_mask_map rerank {'n': 1612, 'top1': 0.8616625070571899, 'top5': 0.946029782295227, 'top10': 0.960918128490448, 'mrr': 0.8975574970245361, 'candidate_recall': 0.960918128490448}
+saved runs/screen_rerank_heatmap/oracle_roi.json

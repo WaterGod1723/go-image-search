@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图标检索 Demo</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --ok: #047857;
+    --err: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 18px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: 0.2px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  input[type=text] {
+    flex: 1 1 320px;
+    min-width: 0;
+    height: 38px;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+  input[type=text]:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  button {
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .15s ease, opacity .15s ease;
+  }
+  button:hover:not(:disabled) { background: #1d4ed8; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.secondary { background: #eef2f7; color: #374151; }
+  button.secondary:hover:not(:disabled) { background: #e2e8f0; }
+  .check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  select {
+    height: 38px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+  }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .msg { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
+  .status-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 13px; padding: 0 2px 14px; }
+  .status-bar b { color: var(--ink); font-weight: 600; }
+  .dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #fbfdff;
+    transition: border-color .15s ease, background .15s ease;
+    overflow: hidden;
+    position: relative;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: #60a5fa; background: var(--accent-soft); }
+  #placeholder { color: var(--muted); font-size: 14px; text-align: center; padding: 24px; }
+  #preview { max-width: 100%; max-height: 220px; object-fit: contain; display: block; margin: 12px auto; }
+  .toolbar { margin-top: 12px; }
+  .toolbar .spacer { flex: 1 1 auto; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .result {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    background: #fff;
+    min-width: 0;
+  }
+  .result .thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .result .thumb img { max-width: 86%; max-height: 86%; object-fit: contain; }
+  .result .name { font-size: 13px; font-weight: 600; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .result .meta { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .result .meta .score { color: var(--accent); font-weight: 600; }
+  .result .path { font-size: 11px; color: #9ca3af; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  @media (max-width: 560px) {
+    .wrap { padding: 18px 12px 40px; }
+    h1 { font-size: 20px; }
+    .card { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>图标检索 Demo</h1>
+      <div class="sub">全局向量粗召回 + 局部 token 晚交互重排</div>
+    </div>
+    <div class="sub" id="modelInfo">加载中…</div>
+  </header>
+
+  <div class="status-bar" id="statusBar">
+    <span>索引：<b id="indexInfo">未构建</b></span>
+  </div>
+
+  <section class="card">
+    <h2>1. 选择目录构建索引</h2>
+    <div class="row">
+      <input type="text" id="indexPath" value="data/icons" placeholder="输入本机图片目录路径，例如 /Users/me/icons 或 data/icons" spellcheck="false">
+      <button id="pickBtn" class="secondary" type="button">选择文件夹</button>
+      <label class="check"><input type="checkbox" id="recursive" checked> 递归子目录</label>
+      <button id="buildBtn">构建索引</button>
+    </div>
+    <div class="hint">路径在运行本服务的机器上解析；支持 png / jpg / jpeg / webp / bmp / gif / ico / tif。单色 mask 与彩色图标会自动识别，裁剪居中并缩放到模型输入的 64×64（保留彩色图标的原色）。不透明截图查询会先用学习式区域模型提取图标，去除文字和背景。</div>
+    <div class="msg" id="buildMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 选择或粘贴图标检索</h2>
+    <div class="row" style="margin-bottom:12px;">
+      <span class="hint" style="margin-top:0;">点击下方区域选择图片，或直接按 Ctrl+V / ⌘V 粘贴截图或图标，也可以把图片拖进来。</span>
+    </div>
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或粘贴图标">
+      <div id="placeholder">点击选择图片<br>或粘贴 / 拖拽图标到这里</div>
+      <img id="preview" hidden alt="查询图标预览">
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+    <div class="row toolbar">
+      <select id="topk" aria-label="返回数量">
+        <option value="6">返回 6 个</option>
+        <option value="12" selected>返回 12 个</option>
+        <option value="20">返回 20 个</option>
+        <option value="50">返回 50 个</option>
+      </select>
+      <button id="searchBtn" disabled>检索</button>
+      <button id="clearBtn" class="secondary">清空</button>
+      <span class="spacer"></span>
+      <span class="hint" id="searchMode" style="margin-top:0;"></span>
+    </div>
+    <div class="msg" id="searchMsg"></div>
+    <div id="results" class="grid"></div>
+    <div id="emptyHint" class="empty">检索结果会显示在这里。</div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let queryBlob = null;
+
+function setMsg(el, text, kind) {
+  el.textContent = text || "";
+  el.className = "msg" + (kind ? " " + kind : "");
+}
+
+async function fetchJson(url, options) {
+  const resp = await fetch(url, options);
+  let data = null;
+  try { data = await resp.json(); } catch (e) {}
+  if (!resp.ok) {
+    throw new Error((data && data.error) || ("请求失败：" + resp.status));
+  }
+  return data;
+}
+
+function renderStatus(st) {
+  const m = st.model || {};
+  const pipe = m.pipeline === "rerank"
+    ? "热力图稠密重排（top-" + (m.rerank_topk || 20) + " 候选）"
+    : "全局向量 + 晚交互重排";
+  $("modelInfo").textContent = "流水线： " + pipe + " · 模型： " + (m.ckpt || "-") + " · 设备：" + (m.device || "-") +
+    (m.saliency_ckpt ? " · 截图区域：" + m.saliency_ckpt : "");
+  if (st.index) {
+    const ix = st.index;
+    $("indexInfo").textContent = ix.size + " 个图标 · " + ix.source + " · " + ix.built_at +
+      " · 耗时 " + ix.elapsed + "s" + (ix.skipped ? " · 跳过 " + ix.skipped : "");
+  } else {
+    $("indexInfo").textContent = "未构建";
+  }
+}
+
+async function loadStatus() {
+  try {
+    const st = await fetchJson("/api/status");
+    renderStatus(st);
+  } catch (e) {
+    $("modelInfo").textContent = "状态加载失败：" + e.message;
+  }
+}
+
+async function buildIndex() {
+  const path = $("indexPath").value.trim();
+  if (!path) {
+    setMsg($("buildMsg"), "请输入目录路径", "err");
+    return;
+  }
+  $("buildBtn").disabled = true;
+  setMsg($("buildMsg"), "正在扫描并构建索引，请稍候…");
+  try {
+    const res = await fetchJson("/api/build", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({path: path, recursive: $("recursive").checked}),
+    });
+    renderStatus(res.status);
+    const n = res.status.index.size;
+    let text = "索引构建完成：" + n + " 个图标，耗时 " + res.status.index.elapsed + "s";
+    if (res.status.index.skipped) text += "，跳过 " + res.status.index.skipped + " 个无法读取的文件";
+    setMsg($("buildMsg"), text, "ok");
+    if (res.skipped && res.skipped.length) {
+      console.warn("skipped files", res.skipped);
+    }
+  } catch (e) {
+    setMsg($("buildMsg"), "构建失败：" + e.message, "err");
+  } finally {
+    $("buildBtn").disabled = false;
+  }
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("读取图片失败"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function setQuery(blob, fromPaste) {
+  queryBlob = blob;
+  const url = URL.createObjectURL(blob);
+  const preview = $("preview");
+  if (preview.dataset.url) URL.revokeObjectURL(preview.dataset.url);
+  preview.dataset.url = url;
+  preview.src = url;
+  preview.hidden = false;
+  $("placeholder").hidden = true;
+  $("searchBtn").disabled = false;
+  setMsg($("searchMsg"), "");
+  search();
+}
+
+async function search() {
+  if (!queryBlob) return;
+  const btn = $("searchBtn");
+  btn.disabled = true;
+  $("searchBtn").textContent = "检索中…";
+  setMsg($("searchMsg"), "正在检索…");
+  try {
+    const dataUrl = await blobToDataUrl(queryBlob);
+    const data = await fetchJson("/api/search", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({image: dataUrl, topk: parseInt($("topk").value, 10)}),
+    });
+    renderResults(data);
+    $("searchMode").textContent = data.mode === "rerank"
+      ? "热力图稠密重排 top-" + data.topk
+      : (data.mode === "late" ? "晚交互重排 top-" + data.topk : "全局向量 top-" + data.topk);
+    setMsg($("searchMsg"), "检索完成，库中 " + data.gallery_size + " 个图标", "ok");
+  } catch (e) {
+    setMsg($("searchMsg"), "检索失败：" + e.message, "err");
+  } finally {
+    btn.disabled = false;
+    $("searchBtn").textContent = "检索";
+  }
+}
+
+function renderResults(data) {
+  const root = $("results");
+  root.innerHTML = "";
+  $("emptyHint").hidden = data.results.length > 0;
+  for (const r of data.results) {
+    const card = document.createElement("div");
+    card.className = "result";
+    card.title = r.path;
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = "/api/image?idx=" + r.idx + "&size=128";
+    img.alt = r.name;
+    thumb.appendChild(img);
+
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = r.name;
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const rank = document.createElement("span");
+    rank.textContent = "#" + r.rank;
+    const score = document.createElement("span");
+    score.className = "score";
+    score.textContent = r.score.toFixed(4);
+    score.title = "相似度" + (data.mode === "rerank" ? "（热力图稠密配对分数）" : (data.mode === "late" ? "（晚交互 MaxSim）" : "（全局 cosine）")) + "；全局 cosine=" + r.global_score.toFixed(4);
+    meta.append(rank, score);
+
+    const path = document.createElement("div");
+    path.className = "path";
+    path.textContent = r.rel_path;
+
+    card.append(thumb, name, meta, path);
+    root.appendChild(card);
+  }
+}
+
+function clearQuery() {
+  queryBlob = null;
+  const preview = $("preview");
+  if (preview.dataset.url) URL.revokeObjectURL(preview.dataset.url);
+  preview.hidden = true;
+  preview.removeAttribute("src");
+  $("placeholder").hidden = false;
+  $("searchBtn").disabled = true;
+  $("results").innerHTML = "";
+  $("emptyHint").hidden = false;
+  $("searchMode").textContent = "";
+  setMsg($("searchMsg"), "");
+  $("fileInput").value = "";
+}
+
+// Index building
+$("buildBtn").addEventListener("click", buildIndex);
+$("indexPath").addEventListener("keydown", (e) => { if (e.key === "Enter") buildIndex(); });
+$("pickBtn").addEventListener("click", async () => {
+  const btn = $("pickBtn");
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "等待选择…";
+  setMsg($("buildMsg"), "已打开文件夹选择窗口，请在弹出的窗口中选择目录…");
+  try {
+    const res = await fetchJson("/api/pick-folder", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: "{}",
+    });
+    $("indexPath").value = res.path;
+    setMsg($("buildMsg"), "已选择目录：" + res.path + "，点击“构建索引”开始扫描。", "ok");
+  } catch (e) {
+    setMsg($("buildMsg"), e.message || "选择已取消");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+});
+
+// File picker / dropzone
+const dz = $("dropzone");
+dz.addEventListener("click", () => $("fileInput").click());
+dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); } });
+$("fileInput").addEventListener("change", () => {
+  const f = $("fileInput").files && $("fileInput").files[0];
+  if (f) setQuery(f, false);
+});
+dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dz.classList.remove("drag");
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) setQuery(f, false);
+  else setMsg($("searchMsg"), "请拖入图片文件", "err");
+});
+
+// Global clipboard paste (Ctrl+V / Cmd+V)
+window.addEventListener("paste", (e) => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  let imageFile = null;
+  for (const item of items) {
+    if (item.type && item.type.startsWith("image/")) {
+      imageFile = item.getAsFile();
+      break;
+    }
+  }
+  if (imageFile) {
+    e.preventDefault();
+    setQuery(imageFile, true);
+  }
+});
+
+$("searchBtn").addEventListener("click", search);
+$("clearBtn").addEventListener("click", clearQuery);
+$("topk").addEventListener("change", () => { if (queryBlob) search(); });
+
+loadStatus();
+</script>
+</body>
+</html>

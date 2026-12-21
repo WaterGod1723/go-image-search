@@ -1,0 +1,160 @@
+{
+  "args": {
+    "encoder_ckpt": "runs/screen_attn_finetune_pos_8v/encoder_best.pt",
+    "attn_ckpt": "runs/screen_attn_finetune_pos_8v/head_best.pt",
+    "rerank_ckpt": "runs/screen_rerank_heatmap/best.pt",
+    "cache_dir": "runs/screen_rerank_heatmap/cache",
+    "out": "runs/screen_rerank_heatmap/oracle_roi.json",
+    "margin": 0.25
+  },
+  "splits": {
+    "val": {
+      "iou_mean": 0.7515562176704407,
+      "iou_median": 0.771216094493866,
+      "oracle_box_attn_map": {
+        "global": {
+          "n": 1174,
+          "top1": 0.8407155275344849,
+          "top5": 0.9599659442901611,
+          "top10": 0.9795570969581604,
+          "mrr": 0.8956417441368103,
+          "candidate_recall": 0.9795570969581604
+        },
+        "rerank": {
+          "n": 1174,
+          "top1": 0.8901192545890808,
+          "top5": 0.9718909859657288,
+          "top10": 0.9795570969581604,
+          "mrr": 0.9266846179962158,
+          "candidate_recall": 0.9795570969581604
+        },
+        "recovery": {
+          "eligible": 163,
+          "recovered": 71,
+          "recovery_rate": 0.43558281660079956,
+          "by_global_rank": {
+            "2-5": {
+              "n": 140,
+              "recovered": 66,
+              "recovery_rate": 0.4714285731315613
+            },
+            "6-10": {
+              "n": 23,
+              "recovered": 5,
+              "recovery_rate": 0.21739129722118378
+            }
+          }
+        }
+      },
+      "oracle_box_mask_map": {
+        "global": {
+          "n": 1174,
+          "top1": 0.8407155275344849,
+          "top5": 0.9599659442901611,
+          "top10": 0.9795570969581604,
+          "mrr": 0.8956417441368103,
+          "candidate_recall": 0.9795570969581604
+        },
+        "rerank": {
+          "n": 1174,
+          "top1": 0.8892674446105957,
+          "top5": 0.9718909859657288,
+          "top10": 0.9795570969581604,
+          "mrr": 0.9263415932655334,
+          "candidate_recall": 0.9795570969581604
+        },
+        "recovery": {
+          "eligible": 163,
+          "recovered": 70,
+          "recovery_rate": 0.42944785952568054,
+          "by_global_rank": {
+            "2-5": {
+              "n": 140,
+              "recovered": 65,
+              "recovery_rate": 0.4642857015132904
+            },
+            "6-10": {
+              "n": 23,
+              "recovered": 5,
+              "recovery_rate": 0.21739129722118378
+            }
+          }
+        }
+      }
+    },
+    "test": {
+      "iou_mean": 0.7389920353889465,
+      "iou_median": 0.7539682388305664,
+      "oracle_box_attn_map": {
+        "global": {
+          "n": 1612,
+          "top1": 0.7754342555999756,
+          "top5": 0.9342432022094727,
+          "top10": 0.960918128490448,
+          "mrr": 0.8442881107330322,
+          "candidate_recall": 0.960918128490448
+        },
+        "rerank": {
+          "n": 1612,
+          "top1": 0.8622828722000122,
+          "top5": 0.944168746471405,
+          "top10": 0.960918128490448,
+          "mrr": 0.8979400396347046,
+          "candidate_recall": 0.960918128490448
+        },
+        "recovery": {
+          "eligible": 299,
+          "recovered": 160,
+          "recovery_rate": 0.5351170301437378,
+          "by_global_rank": {
+            "2-5": {
+              "n": 256,
+              "recovered": 153,
+              "recovery_rate": 0.59765625
+            },
+            "6-10": {
+              "n": 43,
+              "recovered": 7,
+              "recovery_rate": 0.1627907007932663
+            }
+          }
+        }
+      },
+      "oracle_box_mask_map": {
+        "global": {
+          "n": 1612,
+          "top1": 0.7754342555999756,
+          "top5": 0.9342432022094727,
+          "top10": 0.960918128490448,
+          "mrr": 0.8442881107330322,
+          "candidate_recall": 0.960918128490448
+        },
+        "rerank": {
+          "n": 1612,
+          "top1": 0.8616625070571899,
+          "top5": 0.946029782295227,
+          "top10": 0.960918128490448,
+          "mrr": 0.8975574970245361,
+          "candidate_recall": 0.960918128490448
+        },
+        "recovery": {
+          "eligible": 299,
+          "recovered": 159,
+          "recovery_rate": 0.5317725539207458,
+          "by_global_rank": {
+            "2-5": {
+              "n": 256,
+              "recovered": 151,
+              "recovery_rate": 0.58984375
+            },
+            "6-10": {
+              "n": 43,
+              "recovered": 8,
+              "recovery_rate": 0.1860465109348297
+            }
+          }
+        }
+      }
+    }
+  }
+}
