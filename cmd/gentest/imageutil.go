@@ -18,6 +18,9 @@ var fontCandidates = []string{
 	`C:\Windows\Fonts\simsun.ttc`,
 	`C:\Windows\Fonts\arial.ttf`,
 	"/System/Library/Fonts/PingFang.ttc",
+	"/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+	"/System/Library/Fonts/Supplemental/Arial.ttf",
+	"/System/Library/Fonts/Helvetica.ttc",
 	"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 }
 

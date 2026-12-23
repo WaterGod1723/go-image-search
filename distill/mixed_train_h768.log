@@ -1,0 +1,79 @@
+step 1/1200 loss=11.9171 (icon=8.8464 kl=5.4386 ce=6.8156, photo=3.0707) (0.2s)
+step 100/1200 loss=5.3023 (icon=5.0582 kl=3.2171 ce=3.6822, photo=0.2441) (0.7s)
+step 200/1200 loss=4.8996 (icon=4.6536 kl=2.9712 ce=3.3648, photo=0.2461) (1.3s)
+  [eval 200] icon_val top1=0.8421 top5=0.9821 (teacher=0.725) | photo_val top1=0.9115 top5=1.0000 score=1.7536
+  saved best -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/mixed_head_h768.pt
+step 300/1200 loss=4.5238 (icon=4.3277 kl=2.7301 ce=3.1952, photo=0.1961) (2.1s)
+step 400/1200 loss=4.7391 (icon=4.5078 kl=2.8630 ce=3.2896, photo=0.2313) (2.6s)
+  [eval 400] icon_val top1=0.8463 top5=0.9800 (teacher=0.725) | photo_val top1=0.9167 top5=0.9948 score=1.7630
+  saved best -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/mixed_head_h768.pt
+step 500/1200 loss=4.3703 (icon=4.1449 kl=2.6059 ce=3.0779, photo=0.2254) (3.1s)
+step 600/1200 loss=4.5007 (icon=4.2280 kl=2.7107 ce=3.0346, photo=0.2727) (3.5s)
+  [eval 600] icon_val top1=0.8516 top5=0.9832 (teacher=0.725) | photo_val top1=0.9115 top5=1.0000 score=1.7630
+  saved best -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/mixed_head_h768.pt
+step 700/1200 loss=4.3755 (icon=4.1833 kl=2.6407 ce=3.0852, photo=0.1922) (4.0s)
+step 800/1200 loss=4.4573 (icon=4.1937 kl=2.6669 ce=3.0537, photo=0.2636) (4.5s)
+  [eval 800] icon_val top1=0.8568 top5=0.9842 (teacher=0.725) | photo_val top1=0.9271 top5=1.0000 score=1.7839
+  saved best -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/mixed_head_h768.pt
+step 900/1200 loss=4.1356 (icon=3.9654 kl=2.5013 ce=2.9283, photo=0.1702) (5.0s)
+step 1000/1200 loss=4.3416 (icon=4.0388 kl=2.5600 ce=2.9575, photo=0.3028) (5.4s)
+  [eval 1000] icon_val top1=0.8558 top5=0.9832 (teacher=0.725) | photo_val top1=0.9219 top5=1.0000 score=1.7777
+step 1100/1200 loss=4.2610 (icon=4.0189 kl=2.5621 ce=2.9136, photo=0.2421) (5.9s)
+step 1200/1200 loss=4.2420 (icon=3.9076 kl=2.4660 ce=2.8832, photo=0.3344) (6.4s)
+  [eval 1200] icon_val top1=0.8558 top5=0.9842 (teacher=0.725) | photo_val top1=0.9219 top5=1.0000 score=1.7777
+
+=== FINAL TEST ===
+icon hard: {
+ "overall": {
+  "top1": 0.8970059752464294,
+  "top5": 0.9832335114479065,
+  "top10": 0.9832335114479065
+ },
+ "per_type": {
+  "clean": {
+   "n": 800,
+   "top1": 0.9537500143051147,
+   "top5": 0.9962499737739563
+  },
+  "crop": {
+   "n": 120,
+   "top1": 0.875,
+   "top5": 0.925000011920929
+  },
+  "degraded": {
+   "n": 250,
+   "top1": 0.8960000276565552,
+   "top5": 0.9959999918937683
+  },
+  "distractor": {
+   "n": 250,
+   "top1": 0.7480000257492065,
+   "top5": 0.9319999814033508
+  },
+  "text": {
+   "n": 250,
+   "top1": 0.8759999871253967,
+   "top5": 0.9599999785423279
+  }
+ },
+ "teacher_top1": 0.8083832335329342
+}
+icon clean: {"overall": {"top1": 0.9566666483879089, "top5": 0.9975000023841858, "top10": 0.9975000023841858}}
+photo test: {"overall": {"top1": 0.8888888955116272, "top5": 0.9895833134651184, "top10": 0.9895833134651184}}
+photo per frac: {
+ "0.3": {
+  "top1": 0.7916666666666666,
+  "top5": 0.96875,
+  "top10": 0.96875
+ },
+ "0.5": {
+  "top1": 0.9270833333333334,
+  "top5": 1.0,
+  "top10": 1.0
+ },
+ "0.7": {
+  "top1": 0.9479166666666666,
+  "top5": 1.0,
+  "top10": 1.0
+ }
+}

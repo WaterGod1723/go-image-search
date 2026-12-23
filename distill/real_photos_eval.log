@@ -1,0 +1,29 @@
+gallery: 96 downloaded photos
+queries: 288 crops at fracs=(0.3, 0.5, 0.7)
+running Go teacher ...
+2026/12/23 23:51:23 teacher index ready: 96 refs (0.7s)
+2026/12/23 23:51:29 teacher 200/288 (33.7 q/s)
+wrote 288 teacher results -> /Users/pyj/code/go/go-image-search/distill/real_photos/teacher.jsonl (8.4s, 34.3 q/s, target top1=176/288 top5=252/288)
+Go teacher done in 9.2s
+
+=== real-photo crop retrieval (top-1 / top-5, n per frac) ===
+
+crop frac 0.3:
+  teacher            top1=0.406 top5=0.740 top10=0.833 median_rank=2.0
+  student_clean      top1=0.021 top5=0.083 top10=0.146 median_rank=1000.0
+  student_hard       top1=0.031 top5=0.073 top10=0.146 median_rank=1000.0
+  general_photo_dino top1=0.854 top5=0.979 top10=1.000 median_rank=1.0
+
+crop frac 0.5:
+  teacher            top1=0.646 top5=0.927 top10=0.938 median_rank=1.0
+  student_clean      top1=0.000 top5=0.083 top10=0.115 median_rank=1000.0
+  student_hard       top1=0.000 top5=0.062 top10=0.115 median_rank=1000.0
+  general_photo_dino top1=0.896 top5=1.000 top10=1.000 median_rank=1.0
+
+crop frac 0.7:
+  teacher            top1=0.781 top5=0.958 top10=0.969 median_rank=1.0
+  student_clean      top1=0.021 top5=0.062 top10=0.146 median_rank=1000.0
+  student_hard       top1=0.010 top5=0.073 top10=0.135 median_rank=1000.0
+  general_photo_dino top1=0.948 top5=1.000 top10=1.000 median_rank=1.0
+
+saved /Users/pyj/code/go/go-image-search/distill/real_photos/results.json

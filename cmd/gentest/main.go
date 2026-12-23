@@ -5,10 +5,10 @@
 // Each generated sample:
 //  1. picks a random source icon and trims its transparent border;
 //  2. applies a random combination of transforms (each optional):
-//       - background color change,
-//       - rotation (around the sprite center),
-//       - scale + translation on the canvas,
-//       - random text close to the borders (font height <= 0.3*cmin);
+//     - background color change,
+//     - rotation (around the sprite center),
+//     - scale + translation on the canvas,
+//     - random text close to the borders (font height <= 0.3*cmin);
 //  3. is written to the output dir; manifest.json records, per sample, the
 //     source file, the crop, and every transform used.
 //
@@ -35,6 +35,7 @@ var (
 	gl     = flag.Float64("sprite-lo", 0.35, "sprite side fraction of canvas side (min)")
 	gh     = flag.Float64("sprite-hi", 0.85, "sprite side fraction of canvas side (max)")
 	allSd  = flag.Bool("all-sides", false, "put text on every side (default: random subset)")
+	noText = flag.Bool("no-text", false, "do not draw edge text")
 )
 
 // Sample is the ground-truth record for a generated image.

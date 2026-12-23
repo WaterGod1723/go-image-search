@@ -1,0 +1,7 @@
+[icon] /Users/pyj/code/go/go-image-search/distill/work_hard/train -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/icon_train.pt: 1200 gallery, 4100 queries in 70.2s
+[icon] /Users/pyj/code/go/go-image-search/distill/work_hard/val -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/icon_val.pt: 300 gallery, 950 queries in 15.9s
+[icon] /Users/pyj/code/go/go-image-search/distill/work_hard/test -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/icon_test_hard.pt: 500 gallery, 1670 queries in 27.5s
+[icon] /Users/pyj/code/go/go-image-search/distill/work/test -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/icon_test_clean.pt: 500 gallery, 1200 queries in 20.6s
+[photo] /Users/pyj/code/go/go-image-search/distill/mixed_photos/train/gallery -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/photo_train.pt: 320 gallery, 960 queries in 9.1s
+[photo] /Users/pyj/code/go/go-image-search/distill/mixed_photos/val/gallery -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/photo_val.pt: 64 gallery, 192 queries in 1.8s
+[photo] /Users/pyj/code/go/go-image-search/distill/real_photos/gallery -> /Users/pyj/code/go/go-image-search/distill/mixed_feats/photo_test.pt: 96 gallery, 288 queries in 2.9s

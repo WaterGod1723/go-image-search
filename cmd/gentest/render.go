@@ -74,7 +74,9 @@ func renderSample(rng *rand.Rand, lib *fontLib, sprite *image.NRGBA, crop [4]int
 
 	// screen-space bbox of the drawn sprite, used to keep edge text clear of it
 	spriteRect := spriteScreenRect(sw, sh, scale, rot, ox, oy)
-	spec.Texts = drawEdgeText(rng, lib, canvas, *allSd, spriteRect)
+	if !*noText {
+		spec.Texts = drawEdgeText(rng, lib, canvas, *allSd, spriteRect)
+	}
 
 	spec.Canvas = [2]int{w, h}
 	spec.BGHex = hexColor(bg)

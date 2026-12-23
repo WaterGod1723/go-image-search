@@ -48,3 +48,11 @@ ml/models/
 ml/onnxruntime/
 test_pngs_trimmed/
 docs/
+
+# Distillation working data / checkpoints (regenerable)
+distill/work/
+__pycache__/
+distill/work_hard/
+distill/real_photos/
+distill/mixed_photos/
+distill/mixed_feats/
