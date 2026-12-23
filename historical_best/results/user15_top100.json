@@ -1,0 +1,165 @@
+{
+  "rerank_ckpt": "runs/screen_rerank_multiscale16_h4_warm/best.pt",
+  "kind": "multiscale",
+  "modes": {
+    "whole": {
+      "n": 15,
+      "top1": 14,
+      "top5": 15,
+      "top10": 15,
+      "mrr": 0.95,
+      "rows": [
+        {
+          "query": "TEST10_FROM_grid_view.png",
+          "gt": "grid_view.png",
+          "rank": 1,
+          "top3": [
+            "grid_view.png",
+            "dashboard_76dp.png",
+            "delete_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+          ]
+        },
+        {
+          "query": "TEST11_FROM_fushixiebao.png",
+          "gt": "fushixiebao.png",
+          "rank": 1,
+          "top3": [
+            "fushixiebao.png",
+            "dache.png",
+            "chaoshibianli.png"
+          ]
+        },
+        {
+          "query": "TEST12_FROM_fushixiebao.png",
+          "gt": "fushixiebao.png",
+          "rank": 1,
+          "top3": [
+            "fushixiebao.png",
+            "waimai.png",
+            "cheliangbaoyang.png"
+          ]
+        },
+        {
+          "query": "TEST13_FROM_huoche.png",
+          "gt": "huoche.png",
+          "rank": 1,
+          "top3": [
+            "huoche.png",
+            "peixunwangke.png",
+            "kafei.png"
+          ]
+        },
+        {
+          "query": "TEST14_FROM_shoujikuandai.png",
+          "gt": "shoujikuandai.png",
+          "rank": 1,
+          "top3": [
+            "shoujikuandai.png",
+            "sancan.png",
+            "huoche.png"
+          ]
+        },
+        {
+          "query": "TEST15_FROM_shoujikuandai.png",
+          "gt": "shoujikuandai.png",
+          "rank": 4,
+          "top3": [
+            "2026年7月16日 19_13_34.png",
+            "account_balance.png",
+            "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+          ]
+        },
+        {
+          "query": "TEST1_FROM_dashboard_76dp.png",
+          "gt": "dashboard_76dp.png",
+          "rank": 1,
+          "top3": [
+            "dashboard_76dp.png",
+            "grid_view.png",
+            "2026年7月16日 19_13_34.png"
+          ]
+        },
+        {
+          "query": "TEST2_FROM_dashboard_76dp.png",
+          "gt": "dashboard_76dp.png",
+          "rank": 1,
+          "top3": [
+            "dashboard_76dp.png",
+            "grid_view.png",
+            "corporate_fare.png"
+          ]
+        },
+        {
+          "query": "TEST3_FROM_account_balance.png",
+          "gt": "account_balance.png",
+          "rank": 1,
+          "top3": [
+            "account_balance.png",
+            "auto_awesome_motion.png",
+            "support_agent.png"
+          ]
+        },
+        {
+          "query": "TEST4_FROM_home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+          "gt": "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+          "rank": 1,
+          "top3": [
+            "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png",
+            "shoujikuandai.png",
+            "support_agent.png"
+          ]
+        },
+        {
+          "query": "TEST5_FROM_fact_check.png",
+          "gt": "fact_check.png",
+          "rank": 1,
+          "top3": [
+            "fact_check.png",
+            "contract_edit.png",
+            "calculate.png"
+          ]
+        },
+        {
+          "query": "TEST6_FROM_fact_check.png",
+          "gt": "fact_check.png",
+          "rank": 1,
+          "top3": [
+            "fact_check.png",
+            "edit_square.png",
+            "dashboard_76dp.png"
+          ]
+        },
+        {
+          "query": "TEST7_FROM_grid_view.png",
+          "gt": "grid_view.png",
+          "rank": 1,
+          "top3": [
+            "grid_view.png",
+            "dashboard_76dp.png",
+            "settings_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+          ]
+        },
+        {
+          "query": "TEST8_FROM_support_agent.png",
+          "gt": "support_agent.png",
+          "rank": 1,
+          "top3": [
+            "support_agent.png",
+            "assistant.png",
+            "home_work_76dp_434343_FILL0_wght400_GRAD0_opsz48.png"
+          ]
+        },
+        {
+          "query": "TEST9_FROM_support_agent.png",
+          "gt": "support_agent.png",
+          "rank": 1,
+          "top3": [
+            "support_agent.png",
+            "dache.png",
+            "huoche.png"
+          ]
+        }
+      ]
+    }
+  }
+}

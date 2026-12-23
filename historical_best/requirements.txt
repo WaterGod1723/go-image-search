@@ -1,0 +1,5 @@
+# Tested with Python 3.9.6 on macOS arm64 (MPS) and CPU.
+torch==2.8.0
+torchvision==0.23.0
+numpy==2.0.2
+Pillow==11.3.0

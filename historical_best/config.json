@@ -1,0 +1,140 @@
+{
+  "package": "historical_best",
+  "description": "Adopted pre-AHTR best icon retrieval pipeline: frozen encoder + 4-head spatial attention + 16x16 multi-scale dense reranker",
+  "source_commit": "8e82971",
+  "source_repo": "net-test",
+  "selection": {
+    "criterion": "Project-adopted default pipeline on the regular end-to-end 128px benchmark (data_rl_pos_8v test, 806-icon gallery), evaluated with 100 stage-1 candidates",
+    "selected_stage1": "runs/div_10/heads_best.pt",
+    "selected_reranker": "runs/screen_rerank_multiscale16_h4_warm/best.pt",
+    "not_selected_alternatives": {
+      "div10_cont4": "test top-1 0.9107 (+1 query), continuation variant not adopted as default",
+      "heads8": "test top-1 0.9119 but lower val and worse real-15 top-5; not adopted",
+      "setcontext": "test top-1 0.9119 but real-15 top-1 12/15; not adopted",
+      "cache_or_oracle_metrics": "0.9262 and 0.9324 are cache/oracle protocols, not end-to-end deployable results"
+    }
+  },
+  "components": {
+    "encoder": {
+      "file": "weights/encoder.pt",
+      "source": "runs/screen_attn_finetune_pos_8v/encoder_best.pt",
+      "class": "model.SmallIconCNN",
+      "params": 1317099,
+      "best_epoch": 7
+    },
+    "stage1": {
+      "file": "weights/stage1_head.pt",
+      "source": "runs/div_10/heads_best.pt",
+      "class": "screen_attn.SpatialAttentionHead",
+      "params": 313860,
+      "num_heads": 4,
+      "pool": "attn",
+      "multiscale": false,
+      "best_epoch": 6
+    },
+    "reranker": {
+      "file": "weights/reranker.pt",
+      "source": "runs/screen_rerank_multiscale16_h4_warm/best.pt",
+      "class": "screen_rerank_multiscale.DenseHeatmapPairScorerMultiScale",
+      "params": 87074,
+      "grid": 16,
+      "map_channels": 192,
+      "proj": 64,
+      "hidden": 32,
+      "best_epoch": 1
+    }
+  },
+  "inference": {
+    "default_candidates": 100,
+    "default_topk": 5,
+    "query_input": "128x128 whole screenshot for opaque images; centered clean icon on 128x128 white canvas for transparent/single-channel images",
+    "gallery_input": "64x64 clean icons",
+    "device_preference": [
+      "mps",
+      "cpu"
+    ]
+  },
+  "metrics": {
+    "val": {
+      "global": {
+        "n": 1174,
+        "top1": 0.8807495832443237,
+        "top5": 0.9761499166488647,
+        "top10": 0.9829642176628113,
+        "mrr": 0.9237720966339111,
+        "candidate_recall": 1.0
+      },
+      "rerank": {
+        "n": 1174,
+        "top1": 0.9446337223052979,
+        "top5": 0.9872231483459473,
+        "top10": 0.995741069316864,
+        "mrr": 0.9651543498039246,
+        "candidate_recall": 1.0
+      }
+    },
+    "test": {
+      "global": {
+        "n": 1612,
+        "top1": 0.8200992345809937,
+        "top5": 0.9435483813285828,
+        "top10": 0.9658808708190918,
+        "mrr": 0.8757163882255554,
+        "candidate_recall": 0.9993796348571777
+      },
+      "rerank": {
+        "n": 1612,
+        "top1": 0.9100496172904968,
+        "top5": 0.9714640378952026,
+        "top10": 0.9826302528381348,
+        "mrr": 0.9377214312553406,
+        "candidate_recall": 0.9993796348571777
+      },
+      "by_domain": {
+        "mono": {
+          "global": {
+            "n": 878,
+            "top1": 0.7369020581245422,
+            "top5": 0.9066058993339539,
+            "top10": 0.9430524110794067,
+            "mrr": 0.8127712607383728,
+            "candidate_recall": 0.9988610744476318
+          },
+          "rerank": {
+            "n": 878,
+            "top1": 0.8701594471931458,
+            "top5": 0.9521639943122864,
+            "top10": 0.9703872203826904,
+            "mrr": 0.907078742980957,
+            "candidate_recall": 0.9988610744476318
+          }
+        },
+        "color": {
+          "global": {
+            "n": 734,
+            "top1": 0.919618546962738,
+            "top5": 0.9877384305000305,
+            "top10": 0.9931880235671997,
+            "mrr": 0.9510102272033691,
+            "candidate_recall": 1.0
+          },
+          "rerank": {
+            "n": 734,
+            "top1": 0.9577656388282776,
+            "top5": 0.9945504069328308,
+            "top10": 0.9972752332687378,
+            "mrr": 0.9743757843971252,
+            "candidate_recall": 1.0
+          }
+        }
+      }
+    },
+    "real15_whole": {
+      "n": 15,
+      "top1": 14,
+      "top5": 15,
+      "top10": 15,
+      "mrr": 0.95
+    }
+  }
+}
